@@ -54,6 +54,8 @@ fun MacroManagementScreen(
     val importFailedMessage = stringResource(R.string.macro_import_failed)
     val importedMessage = stringResource(R.string.macro_imported)
     val deletedMessage = stringResource(R.string.macro_deleted)
+    // Template used from a coroutine (where stringResource cannot be called).
+    val runningMacroTemplate = stringResource(R.string.macro_running, "%s")
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -141,7 +143,7 @@ fun MacroManagementScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Record actions while mirroring, or build one by hand.",
+                    text = stringResource(R.string.macro_empty_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -167,7 +169,7 @@ fun MacroManagementScreen(
                         onRun = {
                             viewModel.runMacro(macro)
                             scope.launch {
-                                snackbarHostState.showSnackbar("Running macro: ${macro.name}")
+                                snackbarHostState.showSnackbar(runningMacroTemplate.format(macro.name))
                             }
                         },
                         onEdit = { onNavigateToEditMacro(macro.name) },

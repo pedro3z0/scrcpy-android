@@ -23,10 +23,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import app.p3dr0.scrcpyclient.R
 import app.p3dr0.scrcpyclient.data.model.Macro
 import app.p3dr0.scrcpyclient.data.model.MacroAction
 import app.p3dr0.scrcpyclient.ui.viewmodel.MirrorViewModel
@@ -47,6 +49,8 @@ fun MacroEditorScreen(
     viewModel: MirrorViewModel = hiltViewModel()
 ) {
     val savedMacros by viewModel.savedMacros.collectAsStateWithLifecycle()
+    val newMacroTitle = stringResource(R.string.macro_editor_new_title)
+    val unnamedMacroLabel = stringResource(R.string.macro_unnamed)
     var isInitialized by remember { mutableStateOf(false) }
     var macroNotFound by remember { mutableStateOf(false) }
     var currentName by remember { mutableStateOf("") }
@@ -64,8 +68,8 @@ fun MacroEditorScreen(
     LaunchedEffect(savedMacros) {
         if (!isInitialized) {
             if (macroName == "_new_") {
-                currentName = "New Macro"
-                originalName = "New Macro"
+                currentName = newMacroTitle
+                originalName = newMacroTitle
                 isInitialized = true
             } else {
                 val macro = savedMacros.find { it.name == macroName }
@@ -99,16 +103,16 @@ fun MacroEditorScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(if (macroName == "_new_") "New Macro" else "Edit Macro") },
+                title = { Text(stringResource(if (macroName == "_new_") R.string.macro_editor_new_title else R.string.macro_editor_edit_title)) },
                 navigationIcon = {
                     IconButton(onClick = { if (isDirty) showDiscardDialog = true else onBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     Button(
                         onClick = {
-                            val finalName = currentName.trim().ifEmpty { "Unnamed Macro" }
+                            val finalName = currentName.trim().ifEmpty { unnamedMacroLabel }
                             val newMacro = Macro(name = finalName, actions = actions.toList())
                             viewModel.updateMacro(macroName, newMacro)
                             onBack()
@@ -117,7 +121,7 @@ fun MacroEditorScreen(
                     ) {
                         Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Save")
+                        Text(stringResource(R.string.save))
                     }
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0)
@@ -149,15 +153,15 @@ fun MacroEditorScreen(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(16.dp))
-                Text("Macro not found", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.macro_not_found), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "It may have been deleted or renamed.",
+                    stringResource(R.string.macro_not_found_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(24.dp))
-                Button(onClick = onBack) { Text("Back") }
+                Button(onClick = onBack) { Text(stringResource(R.string.back)) }
             }
         } else {
             LazyColumn(
@@ -171,7 +175,7 @@ fun MacroEditorScreen(
                     OutlinedTextField(
                         value = currentName,
                         onValueChange = { currentName = it },
-                        label = { Text("Macro Name") },
+                        label = { Text(stringResource(R.string.macro_name_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -179,7 +183,7 @@ fun MacroEditorScreen(
 
                 item {
                     Text(
-                        text = "Actions Sequence (${actions.size})",
+                        text = stringResource(R.string.macro_actions_sequence, actions.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -202,7 +206,7 @@ fun MacroEditorScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    "No actions added yet. Tap 'Add Action' below to start.",
+                                    stringResource(R.string.macro_no_actions),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -255,7 +259,7 @@ fun MacroEditorScreen(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Add Action", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.macro_add_action), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -288,18 +292,18 @@ fun MacroEditorScreen(
         AlertDialog(
             onDismissRequest = { actionToDelete = null },
             icon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Delete action?") },
-            text = { Text("This action will be removed from the macro.") },
+            title = { Text(stringResource(R.string.macro_delete_action_title)) },
+            text = { Text(stringResource(R.string.macro_delete_action_desc)) },
             confirmButton = {
                 TextButton(onClick = {
                     if (index in actions.indices) actions.removeAt(index)
                     actionToDelete = null
                 }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { actionToDelete = null }) { Text("Cancel") }
+                TextButton(onClick = { actionToDelete = null }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
@@ -308,18 +312,18 @@ fun MacroEditorScreen(
         AlertDialog(
             onDismissRequest = { showDiscardDialog = false },
             icon = { Icon(Icons.Default.Warning, contentDescription = null) },
-            title = { Text("Discard changes?") },
-            text = { Text("Your edits to this macro will be lost.") },
+            title = { Text(stringResource(R.string.macro_discard_changes)) },
+            text = { Text(stringResource(R.string.macro_discard_changes_desc)) },
             confirmButton = {
                 TextButton(onClick = {
                     showDiscardDialog = false
                     onBack()
                 }) {
-                    Text("Discard", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.discard), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDiscardDialog = false }) { Text("Keep editing") }
+                TextButton(onClick = { showDiscardDialog = false }) { Text(stringResource(R.string.keep_editing)) }
             }
         )
     }
@@ -353,29 +357,29 @@ fun ActionCard(
     }
 
     val typeLabel = when (action) {
-        is MacroAction.Tap -> "Tap"
-        is MacroAction.Swipe -> "Swipe"
-        is MacroAction.Wait -> "Wait"
-        is MacroAction.Key -> "Key Press"
-        is MacroAction.Text -> "Input Text"
-        is MacroAction.Paste -> "Paste Text"
-        is MacroAction.LaunchApp -> "Launch App"
-        is MacroAction.System -> "System Action"
-        is MacroAction.Scroll -> "Scroll"
-        else -> "Action"
+        is MacroAction.Tap -> stringResource(R.string.action_type_tap)
+        is MacroAction.Swipe -> stringResource(R.string.action_type_swipe)
+        is MacroAction.Wait -> stringResource(R.string.action_type_wait)
+        is MacroAction.Key -> stringResource(R.string.action_type_key)
+        is MacroAction.Text -> stringResource(R.string.action_type_text)
+        is MacroAction.Paste -> stringResource(R.string.action_type_paste)
+        is MacroAction.LaunchApp -> stringResource(R.string.action_type_launch)
+        is MacroAction.System -> stringResource(R.string.action_type_system)
+        is MacroAction.Scroll -> stringResource(R.string.action_type_scroll)
+        else -> stringResource(R.string.action_type_other)
     }
 
     val description = when (action) {
-        is MacroAction.Tap -> "At (${(action.x * 100).toInt()}%, ${(action.y * 100).toInt()}%)"
-        is MacroAction.Swipe -> "From (${(action.x1 * 100).toInt()}%, ${(action.y1 * 100).toInt()}%) to (${(action.x2 * 100).toInt()}%, ${(action.y2 * 100).toInt()}%) in ${action.durationMs}ms"
-        is MacroAction.Wait -> "For ${action.ms}ms"
-        is MacroAction.Key -> "Android Keycode ${action.keycode}"
-        is MacroAction.Text -> "Type: \"${action.content}\""
-        is MacroAction.Paste -> "Paste: \"${action.content}\""
-        is MacroAction.LaunchApp -> "Package: ${action.packageName}"
-        is MacroAction.System -> "Type: ${action.type}"
-        is MacroAction.Scroll -> "At (${(action.x * 100).toInt()}%, ${(action.y * 100).toInt()}%) delta (${action.hScroll}, ${action.vScroll})"
-        else -> "Custom action details"
+        is MacroAction.Tap -> stringResource(R.string.action_tap_summary, (action.x * 100).toInt(), (action.y * 100).toInt())
+        is MacroAction.Swipe -> stringResource(R.string.action_swipe_summary, (action.x1 * 100).toInt(), (action.y1 * 100).toInt(), (action.x2 * 100).toInt(), (action.y2 * 100).toInt(), action.durationMs)
+        is MacroAction.Wait -> stringResource(R.string.action_wait_summary, action.ms)
+        is MacroAction.Key -> stringResource(R.string.action_keycode_summary, action.keycode)
+        is MacroAction.Text -> stringResource(R.string.action_text_summary, action.content)
+        is MacroAction.Paste -> stringResource(R.string.action_paste_summary, action.content)
+        is MacroAction.LaunchApp -> stringResource(R.string.action_package_summary, action.packageName)
+        is MacroAction.System -> stringResource(R.string.action_system_summary, action.type)
+        is MacroAction.Scroll -> stringResource(R.string.action_scroll_summary, (action.x * 100).toInt(), (action.y * 100).toInt(), action.hScroll, action.vScroll)
+        else -> stringResource(R.string.action_custom_details)
     }
 
     Card(
@@ -427,7 +431,7 @@ fun ActionCard(
                 IconButton(onClick = onMoveUp, enabled = index > 0) {
                     Icon(
                         Icons.Default.ArrowUpward,
-                        contentDescription = "Move Up",
+                        contentDescription = stringResource(R.string.move_up),
                         modifier = Modifier.size(18.dp),
                         tint = if (index > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
                     )
@@ -435,7 +439,7 @@ fun ActionCard(
                 IconButton(onClick = onMoveDown, enabled = index < totalActions - 1) {
                     Icon(
                         Icons.Default.ArrowDownward,
-                        contentDescription = "Move Down",
+                        contentDescription = stringResource(R.string.move_down),
                         modifier = Modifier.size(18.dp),
                         tint = if (index < totalActions - 1) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
                     )
@@ -443,7 +447,7 @@ fun ActionCard(
                 IconButton(onClick = onEdit) {
                     Icon(
                         Icons.Default.Edit,
-                        contentDescription = "Edit Action",
+                        contentDescription = stringResource(R.string.edit_action),
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.secondary
                     )
@@ -451,7 +455,7 @@ fun ActionCard(
                 IconButton(onClick = onDelete) {
                     Icon(
                         Icons.Default.Delete,
-                        contentDescription = "Delete Action",
+                        contentDescription = stringResource(R.string.macro_delete_action),
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.error
                     )
@@ -473,6 +477,7 @@ fun ActionEditorDialog(
 ) {
     var selectedType by remember {
         mutableStateOf(
+            // Internal keys, not display text: the dialog branches on them.
             when (action) {
                 is MacroAction.Tap -> "Tap"
                 is MacroAction.Swipe -> "Swipe"
@@ -544,7 +549,7 @@ fun ActionEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (action == null) "Add Action" else "Edit Action") },
+        title = { Text(stringResource(if (action == null) R.string.action_add_title else R.string.action_edit_title)) },
         text = {
             Column(
                 modifier = Modifier
@@ -552,7 +557,7 @@ fun ActionEditorDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Action Type", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.action_type_label), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 
                 var showTypeDropdown by remember { mutableStateOf(false) }
                 val types = listOf("Tap", "Swipe", "Wait", "Key Press", "Input Text", "Paste Text", "Launch App", "System Action", "Scroll")
@@ -565,7 +570,7 @@ fun ActionEditorDialog(
                         readOnly = true,
                         value = selectedType,
                         onValueChange = {},
-                        label = { Text("Select Type") },
+                        label = { Text(stringResource(R.string.action_select_type)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showTypeDropdown) },
                         modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                     )
@@ -575,7 +580,7 @@ fun ActionEditorDialog(
                     ) {
                         types.forEach { type ->
                             DropdownMenuItem(
-                                text = { Text(type) },
+                                text = { Text(stringResource(actionTypeLabelRes(type))) },
                                 onClick = {
                                     selectedType = type
                                     showTypeDropdown = false
@@ -592,7 +597,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = tapX,
                             onValueChange = { tapX = it },
-                            label = { Text("Normalized X (0.0 to 1.0)") },
+                            label = { Text(stringResource(R.string.field_normalized_x)) },
                             isError = !validateFloat(tapX),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -601,7 +606,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = tapY,
                             onValueChange = { tapY = it },
-                            label = { Text("Normalized Y (0.0 to 1.0)") },
+                            label = { Text(stringResource(R.string.field_normalized_y)) },
                             isError = !validateFloat(tapY),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -612,7 +617,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = swipeX1,
                             onValueChange = { swipeX1 = it },
-                            label = { Text("Start X (0.0 to 1.0)") },
+                            label = { Text(stringResource(R.string.field_start_x)) },
                             isError = !validateFloat(swipeX1),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -621,7 +626,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = swipeY1,
                             onValueChange = { swipeY1 = it },
-                            label = { Text("Start Y (0.0 to 1.0)") },
+                            label = { Text(stringResource(R.string.field_start_y)) },
                             isError = !validateFloat(swipeY1),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -630,7 +635,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = swipeX2,
                             onValueChange = { swipeX2 = it },
-                            label = { Text("End X (0.0 to 1.0)") },
+                            label = { Text(stringResource(R.string.field_end_x)) },
                             isError = !validateFloat(swipeX2),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -639,7 +644,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = swipeY2,
                             onValueChange = { swipeY2 = it },
-                            label = { Text("End Y (0.0 to 1.0)") },
+                            label = { Text(stringResource(R.string.field_end_y)) },
                             isError = !validateFloat(swipeY2),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -648,7 +653,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = swipeDuration,
                             onValueChange = { swipeDuration = it },
-                            label = { Text("Duration (ms)") },
+                            label = { Text(stringResource(R.string.field_duration_ms)) },
                             isError = !validateLong(swipeDuration, 50),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -659,7 +664,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = waitMs,
                             onValueChange = { waitMs = it },
-                            label = { Text("Duration (ms)") },
+                            label = { Text(stringResource(R.string.field_duration_ms)) },
                             isError = !validateLong(waitMs, 1),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -669,26 +674,26 @@ fun ActionEditorDialog(
                     "Key Press" -> {
                         var showKeyDropdown by remember { mutableStateOf(false) }
                         val commonKeys = listOf(
-                            "4" to "Back (KEYCODE_BACK)",
-                            "3" to "Home (KEYCODE_HOME)",
-                            "26" to "Power (KEYCODE_POWER)",
-                            "187" to "Recents (KEYCODE_APP_SWITCH)",
-                            "24" to "Volume Up (KEYCODE_VOLUME_UP)",
-                            "25" to "Volume Down (KEYCODE_VOLUME_DOWN)",
-                            "66" to "Enter (KEYCODE_ENTER)",
-                            "111" to "Escape (KEYCODE_ESCAPE)"
+                            "4" to stringResource(R.string.key_back),
+                            "3" to stringResource(R.string.key_home),
+                            "26" to stringResource(R.string.key_power),
+                            "187" to stringResource(R.string.key_recents),
+                            "24" to stringResource(R.string.key_volume_up),
+                            "25" to stringResource(R.string.key_volume_down),
+                            "66" to stringResource(R.string.key_enter),
+                            "111" to stringResource(R.string.key_escape)
                         )
 
                         ExposedDropdownMenuBox(
                             expanded = showKeyDropdown,
                             onExpandedChange = { showKeyDropdown = !showKeyDropdown }
                         ) {
-                            val currentKeyLabel = commonKeys.find { it.first == keyKeycode }?.second ?: "Custom Keycode"
+                            val currentKeyLabel = commonKeys.find { it.first == keyKeycode }?.second ?: stringResource(R.string.field_custom_keycode)
                             OutlinedTextField(
                                 readOnly = true,
                                 value = currentKeyLabel,
                                 onValueChange = {},
-                                label = { Text("Common Keys") },
+                                label = { Text(stringResource(R.string.field_common_keys)) },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showKeyDropdown) },
                                 modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                             )
@@ -711,7 +716,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = keyKeycode,
                             onValueChange = { keyKeycode = it },
-                            label = { Text("Android Keycode") },
+                            label = { Text(stringResource(R.string.field_android_keycode)) },
                             isError = !validateInt(keyKeycode),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -722,7 +727,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = textString,
                             onValueChange = { textString = it },
-                            label = { Text("Text content to inject") },
+                            label = { Text(stringResource(R.string.field_text_inject)) },
                             singleLine = false,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -731,7 +736,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = pasteString,
                             onValueChange = { pasteString = it },
-                            label = { Text("Text content to paste") },
+                            label = { Text(stringResource(R.string.field_text_paste)) },
                             singleLine = false,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -740,7 +745,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = packageName,
                             onValueChange = { packageName = it },
-                            label = { Text("Android Package Name") },
+                            label = { Text(stringResource(R.string.field_package_name)) },
 
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
@@ -758,7 +763,7 @@ fun ActionEditorDialog(
                                 readOnly = true,
                                 value = systemType,
                                 onValueChange = {},
-                                label = { Text("System Action Type") },
+                                label = { Text(stringResource(R.string.field_system_action_type)) },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showSysDropdown) },
                                 modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                             )
@@ -782,7 +787,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = scrollX,
                             onValueChange = { scrollX = it },
-                            label = { Text("Normalized X (0.0 to 1.0)") },
+                            label = { Text(stringResource(R.string.field_normalized_x)) },
                             isError = !validateFloat(scrollX),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -791,7 +796,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = scrollY,
                             onValueChange = { scrollY = it },
-                            label = { Text("Normalized Y (0.0 to 1.0)") },
+                            label = { Text(stringResource(R.string.field_normalized_y)) },
                             isError = !validateFloat(scrollY),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -800,7 +805,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = scrollH,
                             onValueChange = { scrollH = it },
-                            label = { Text("Horizontal Scroll (-1.0 to 1.0)") },
+                            label = { Text(stringResource(R.string.field_horizontal_scroll)) },
                             isError = scrollH.toFloatOrNull() == null,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -809,7 +814,7 @@ fun ActionEditorDialog(
                         OutlinedTextField(
                             value = scrollV,
                             onValueChange = { scrollV = it },
-                            label = { Text("Vertical Scroll (-1.0 to 1.0)") },
+                            label = { Text(stringResource(R.string.field_vertical_scroll)) },
                             isError = scrollV.toFloatOrNull() == null,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -822,14 +827,14 @@ fun ActionEditorDialog(
                 if (!isInputValid) {
                     Text(
                         text = when (selectedType) {
-                            "Tap" -> "Coordinates must be between 0.0 and 1.0."
-                            "Swipe" -> "Coordinates must be 0.0-1.0 and the duration at least 50 ms."
-                            "Wait" -> "Wait time must be at least 1 ms."
-                            "Key Press" -> "Enter a numeric Android key code."
-                            "Input Text", "Paste Text" -> "Text cannot be empty."
-                            "Launch App" -> "Package name cannot be empty."
-                            "Scroll" -> "Position 0.0-1.0 and numeric scroll values."
-                            else -> "Fill in the form to continue."
+                            "Tap" -> stringResource(R.string.validation_coordinates)
+                            "Swipe" -> stringResource(R.string.validation_swipe)
+                            "Wait" -> stringResource(R.string.validation_wait)
+                            "Key Press" -> stringResource(R.string.validation_keycode)
+                            "Input Text", "Paste Text" -> stringResource(R.string.validation_text)
+                            "Launch App" -> stringResource(R.string.validation_package)
+                            "Scroll" -> stringResource(R.string.validation_scroll)
+                            else -> stringResource(R.string.validation_generic)
                         },
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall
@@ -858,14 +863,26 @@ fun ActionEditorDialog(
                 },
                 enabled = isInputValid
             ) {
-                Text("Confirm")
+                Text(stringResource(R.string.confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     )
 }
-
+/** Maps an internal action type key to its localized label. */
+private fun actionTypeLabelRes(type: String): Int = when (type) {
+    "Tap" -> R.string.action_type_tap
+    "Swipe" -> R.string.action_type_swipe
+    "Wait" -> R.string.action_type_wait
+    "Key Press" -> R.string.action_type_key
+    "Input Text" -> R.string.action_type_text
+    "Paste Text" -> R.string.action_type_paste
+    "Launch App" -> R.string.action_type_launch
+    "System Action" -> R.string.action_type_system
+    "Scroll" -> R.string.action_type_scroll
+    else -> R.string.action_type_other
+}

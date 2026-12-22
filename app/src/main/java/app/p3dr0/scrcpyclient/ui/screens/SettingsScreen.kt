@@ -99,7 +99,7 @@ fun SettingsScreen(
             // Video Settings
             SettingsSection(title = stringResource(R.string.video_settings), icon = Icons.Default.Videocam) {
                 // Performance Presets
-                Text("Quick Presets", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.quick_presets), style = MaterialTheme.typography.bodyMedium)
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -144,7 +144,7 @@ fun SettingsScreen(
                         )
                     }
                 }
-                SettingsHint("Presets set bitrate, display buffer, max size and codec together.")
+                SettingsHint(stringResource(R.string.presets_hint))
 
                 // Max Resolution Dropdown
                 var expandedRes by remember { mutableStateOf(false) }
@@ -308,11 +308,15 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                            Text("Display Buffer", style = MaterialTheme.typography.bodyLarge)
-                            SettingsHint("Add latency to smooth out jitter (0ms = lowest latency)")
+                            Text(stringResource(R.string.display_buffer), style = MaterialTheme.typography.bodyLarge)
+                            SettingsHint(stringResource(R.string.display_buffer_hint))
                         }
                         Text(
-                            if (displayBufferLocal.roundToInt() == 0) "None" else "${displayBufferLocal.roundToInt()} ms",
+                            if (displayBufferLocal.roundToInt() == 0) {
+                                stringResource(R.string.buffer_none)
+                            } else {
+                                stringResource(R.string.buffer_ms_value, displayBufferLocal.roundToInt())
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -337,8 +341,8 @@ fun SettingsScreen(
                     onValueChange = { 
                         viewModel.updateSettings(settings.copy(videoEncoder = if (it.isBlank()) null else it))
                     },
-                    label = { Text("Video Encoder") },
-                    supportingText = { Text("Optional: e.g. OMX.qcom.video.encoder.avc") },
+                    label = { Text(stringResource(R.string.video_encoder)) },
+                    supportingText = { Text(stringResource(R.string.encoder_optional_hint, "OMX.qcom.video.encoder.avc")) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 )
@@ -359,8 +363,8 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                        Text("Audio Duplication", style = MaterialTheme.typography.bodyLarge)
-                        SettingsHint("Keep audio playing on the device while mirroring")
+                        Text(stringResource(R.string.audio_duplication), style = MaterialTheme.typography.bodyLarge)
+                        SettingsHint(stringResource(R.string.audio_duplication_hint))
                     }
                     Switch(
                         checked = settings.audioDup,
@@ -401,8 +405,8 @@ fun SettingsScreen(
                         viewModel.updateSettings(settings.copy(audioEncoder = if (it.isBlank()) null else it))
                     },
                     enabled = settings.enableAudio,
-                    label = { Text("Audio Encoder") },
-                    supportingText = { Text("Optional: e.g. OMX.google.opus.encoder") },
+                    label = { Text(stringResource(R.string.audio_encoder)) },
+                    supportingText = { Text(stringResource(R.string.encoder_optional_hint, "OMX.google.opus.encoder")) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 )
@@ -527,8 +531,8 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                        Text("Show Performance Metrics", style = MaterialTheme.typography.bodyLarge)
-                        SettingsHint("Overlay with FPS, Latency and Bitrate")
+                        Text(stringResource(R.string.metrics_overlay_title), style = MaterialTheme.typography.bodyLarge)
+                        SettingsHint(stringResource(R.string.metrics_overlay_hint))
                     }
                     Switch(
                         checked = settings.showMetrics,
@@ -544,7 +548,10 @@ fun SettingsScreen(
                         mutableFloatStateOf(settings.metricsRefreshMs.toFloat())
                     }
                     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                        Text("Metrics Opacity: ${metricsOpacityLocal.toInt()}%", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            "${stringResource(R.string.metrics_opacity_label)}: ${stringResource(R.string.metrics_opacity_value, metricsOpacityLocal.toInt())}",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                         Slider(
                             value = metricsOpacityLocal,
                             onValueChange = { metricsOpacityLocal = it },
@@ -557,7 +564,7 @@ fun SettingsScreen(
                         
                         Spacer(modifier = Modifier.height(8.dp))
                         
-                        Text("Metrics Refresh Rate: ${metricsRefreshLocal.toInt()}ms", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.metrics_refresh_value, metricsRefreshLocal.toInt()), style = MaterialTheme.typography.bodyMedium)
                         Slider(
                             value = metricsRefreshLocal,
                             onValueChange = { metricsRefreshLocal = it },
@@ -573,7 +580,7 @@ fun SettingsScreen(
             }
             
             // Input & Control
-            SettingsSection(title = "Input & Control", icon = Icons.Default.Tune) {
+            SettingsSection(title = stringResource(R.string.input_and_control), icon = Icons.Default.Tune) {
                 Button(
                     onClick = onNavigateToGamepadCustom,
                     modifier = Modifier.fillMaxWidth(),
@@ -581,7 +588,7 @@ fun SettingsScreen(
                 ) {
                     Icon(Icons.Default.Settings, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Gamepad Layout Editor")
+                    Text(stringResource(R.string.gamepad_layout_editor_action))
                 }
                 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -597,7 +604,7 @@ fun SettingsScreen(
                 ) {
                     Icon(Icons.Default.PlayCircle, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Macro Management")
+                    Text(stringResource(R.string.macro_management_action))
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))

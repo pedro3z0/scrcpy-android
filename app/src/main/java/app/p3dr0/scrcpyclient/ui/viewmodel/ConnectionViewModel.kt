@@ -399,12 +399,12 @@ class ConnectionViewModel @Inject constructor(
                 } else {
                     // Get enriched error from ADB state
                     val errorState = adbController.state.value as? AdbOperationState.Error
-                    val errorMsg = errorState?.displayMessage ?: "Connection failed (unknown reason)"
+                    val errorMsg = errorState?.displayMessage ?: context.getString(app.p3dr0.scrcpyclient.R.string.error_connection_failed_unknown)
                     DebugLog.e(TAG, "Connection failed: $errorMsg")
                     _error.value = errorMsg
                 }
             } catch (e: Exception) {
-                val msg = "Connection error: ${e.message}"
+                val msg = context.getString(app.p3dr0.scrcpyclient.R.string.error_connection_generic, e.message ?: "")
                 DebugLog.e(TAG, msg, e)
                 _error.value = msg
             } finally {
@@ -420,7 +420,7 @@ class ConnectionViewModel @Inject constructor(
      */
     fun pairDevice(host: String, port: Int, pairingCode: String) {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) {
-            _error.value = "Wireless pairing requires Android 11+"
+            _error.value = context.getString(app.p3dr0.scrcpyclient.R.string.error_wireless_requires_android11)
             return
         }
         viewModelScope.launch {
@@ -433,11 +433,11 @@ class ConnectionViewModel @Inject constructor(
                     refreshDeviceList()
                 } else {
                     DebugLog.w(TAG, "Pairing failed with $host:$port")
-                    _error.value = "Pairing failed. Verify code is correct and pairing dialog is open on target device."
+                    _error.value = context.getString(app.p3dr0.scrcpyclient.R.string.error_pairing_failed_hint)
                 }
             } catch (e: Exception) {
                 DebugLog.e(TAG, "Pairing failed with exception", e)
-                _error.value = "Pairing failed: ${e.message}"
+                _error.value = context.getString(app.p3dr0.scrcpyclient.R.string.error_pairing_failed, e.message ?: "")
             }
         }
     }

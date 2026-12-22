@@ -211,7 +211,7 @@ fun ConnectionScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "WIRELESS MIRRORING",
+                            text = stringResource(R.string.wireless_mirroring),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 2.sp,
@@ -246,14 +246,14 @@ fun ConnectionScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Missing Requirements", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.missing_requirements), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer, fontWeight = FontWeight.Bold)
                                 }
                                 Spacer(Modifier.height(8.dp))
 
                                 if (!requirementsState.hasWifiConnected) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
-                                            "• Wi-Fi is disconnected",
+                                            stringResource(R.string.wifi_disconnected),
                                             color = MaterialTheme.colorScheme.onErrorContainer,
                                             style = MaterialTheme.typography.bodyMedium,
                                             modifier = Modifier.weight(1f)
@@ -261,7 +261,7 @@ fun ConnectionScreen(
                                         TextButton(onClick = {
                                             context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
                                         }) {
-                                            Text("Open", color = MaterialTheme.colorScheme.onErrorContainer)
+                                            Text(stringResource(R.string.open), color = MaterialTheme.colorScheme.onErrorContainer)
                                         }
                                     }
                                 }
@@ -270,25 +270,25 @@ fun ConnectionScreen(
                                     if (requirementsState.preferredMethod == app.p3dr0.scrcpyclient.adb.AdbMethod.SHIZUKU) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
-                                                "• Shizuku permission missing",
+                                                stringResource(R.string.shizuku_permission_missing),
                                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 modifier = Modifier.weight(1f)
                                             )
                                             TextButton(onClick = { viewModel.requestShizukuPermission() }) {
-                                                Text("Grant", color = MaterialTheme.colorScheme.onErrorContainer)
+                                                Text(stringResource(R.string.grant), color = MaterialTheme.colorScheme.onErrorContainer)
                                             }
                                         }
                                     } else if (requirementsState.preferredMethod == app.p3dr0.scrcpyclient.adb.AdbMethod.ROOT) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
-                                                "• Root access missing or denied",
+                                                stringResource(R.string.root_access_missing),
                                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 modifier = Modifier.weight(1f)
                                             )
                                             TextButton(onClick = { showSetupGuide = true }) {
-                                                Text("Help", color = MaterialTheme.colorScheme.onErrorContainer)
+                                                Text(stringResource(R.string.help), color = MaterialTheme.colorScheme.onErrorContainer)
                                             }
                                         }
                                     }
@@ -297,7 +297,7 @@ fun ConnectionScreen(
                                 if (requirementsState.preferredMethod == app.p3dr0.scrcpyclient.adb.AdbMethod.WIRELESS && !requirementsState.isWirelessDebuggingEnabled) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
-                                            "• Wireless Debugging is disabled",
+                                            stringResource(R.string.wireless_debugging_disabled),
                                             color = MaterialTheme.colorScheme.onErrorContainer,
                                             style = MaterialTheme.typography.bodyMedium,
                                             modifier = Modifier.weight(1f)
@@ -309,7 +309,7 @@ fun ConnectionScreen(
                                                 context.startActivity(Intent(Settings.ACTION_SETTINGS))
                                             }
                                         }) {
-                                            Text("Open", color = MaterialTheme.colorScheme.onErrorContainer)
+                                            Text(stringResource(R.string.open), color = MaterialTheme.colorScheme.onErrorContainer)
                                         }
                                     }
                                 }
@@ -317,7 +317,7 @@ fun ConnectionScreen(
                                 if (!requirementsState.hasNotificationPermission) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
-                                            "• Notification permission missing",
+                                            stringResource(R.string.notification_permission_missing),
                                             color = MaterialTheme.colorScheme.onErrorContainer,
                                             style = MaterialTheme.typography.bodyMedium,
                                             modifier = Modifier.weight(1f)
@@ -332,7 +332,7 @@ fun ConnectionScreen(
                                                 context.startActivity(intent)
                                             }
                                         }) {
-                                            Text("Allow", color = MaterialTheme.colorScheme.onErrorContainer)
+                                            Text(stringResource(R.string.allow), color = MaterialTheme.colorScheme.onErrorContainer)
                                         }
                                     }
                                 }
@@ -442,13 +442,13 @@ fun ConnectionScreen(
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 Text(
-                                    text = "No wireless devices found",
+                                    text = stringResource(R.string.no_wireless_devices),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    text = "Enable Wireless Debugging on the target device to discover it automatically, or pair manually.",
+                                    text = stringResource(R.string.no_wireless_devices_hint),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center
@@ -530,7 +530,7 @@ fun ConnectionScreen(
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Spacer(modifier = Modifier.width(12.dp))
-                                    Text("Advanced Connection", fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(R.string.advanced_connection), fontWeight = FontWeight.SemiBold)
                                 }
                                 Icon(
                                     if (showAdvanced) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
@@ -552,7 +552,7 @@ fun ConnectionScreen(
                                         OutlinedTextField(
                                             value = host,
                                             onValueChange = { host = it },
-                                            label = { Text("Host / IP Address") },
+                                            label = { Text(stringResource(R.string.host_ip_address)) },
                                             singleLine = true,
                                             modifier = Modifier.weight(1f),
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
@@ -560,7 +560,7 @@ fun ConnectionScreen(
                                         OutlinedTextField(
                                             value = port,
                                             onValueChange = { port = it },
-                                            label = { Text("Port (0 = auto)") },
+                                            label = { Text(stringResource(R.string.port_auto_label)) },
                                             singleLine = true,
                                             modifier = Modifier.width(120.dp),
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -571,7 +571,7 @@ fun ConnectionScreen(
                                         value = maxSizeInput,
                                         onValueChange = { maxSizeInput = it.filter(Char::isDigit) },
                                         label = { Text(stringResource(R.string.max_size)) },
-                                        supportingText = { Text("0 = unlimited") },
+                                        supportingText = { Text(stringResource(R.string.port_unlimited_hint)) },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth(),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -594,7 +594,7 @@ fun ConnectionScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text("History", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                                            Text(stringResource(R.string.history_heading), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                                             TextButton(onClick = { showClearHistoryDialog = true }) {
                                                 Text(stringResource(R.string.clear), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
                                             }
@@ -673,11 +673,11 @@ fun ConnectionScreen(
                         
                         AnimatedContent(
                             targetState = when (adbState) {
-                                is AdbOperationState.PushingServer -> "Pushing Server..."
-                                is AdbOperationState.ForwardingPort -> "Forwarding Tunnels..."
-                                is AdbOperationState.StartingServer -> "Waking up Server..."
-                                is AdbOperationState.ConnectingClient -> "Handshaking..."
-                                else -> "Connecting..."
+                                is AdbOperationState.PushingServer -> stringResource(R.string.adb_state_pushing_server)
+                                is AdbOperationState.ForwardingPort -> stringResource(R.string.adb_state_forwarding_tunnels)
+                                is AdbOperationState.StartingServer -> stringResource(R.string.adb_state_waking_server)
+                                is AdbOperationState.ConnectingClient -> stringResource(R.string.adb_state_handshaking)
+                                else -> stringResource(R.string.adb_state_connecting)
                             },
                             transitionSpec = {
                                 androidx.compose.animation.fadeIn() togetherWith androidx.compose.animation.fadeOut()
@@ -693,7 +693,7 @@ fun ConnectionScreen(
                         }
                         
                         Text(
-                            text = "This might take a few seconds",
+                            text = stringResource(R.string.connecting_wait),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                         )
@@ -707,7 +707,7 @@ fun ConnectionScreen(
                             ),
                             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.cancel))
                         }
                     }
                 }
@@ -900,7 +900,7 @@ fun DeviceCard(
             Spacer(modifier = Modifier.width(20.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (device.isPairing) "Ready to Pair" else device.name,
+                    text = if (device.isPairing) stringResource(R.string.ready_to_pair) else device.name,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -977,7 +977,7 @@ fun SavedConnectionItem(
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "Last seen at port ${connection.port}", 
+                    text = stringResource(R.string.history_last_seen_port, connection.port), 
                     style = MaterialTheme.typography.labelSmall, 
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                 )
@@ -985,7 +985,7 @@ fun SavedConnectionItem(
             IconButton(onClick = onDelete) {
                 Icon(
                     Icons.Default.Delete, 
-                    contentDescription = "Delete from history", 
+                    contentDescription = stringResource(R.string.history_delete), 
                     tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
                     modifier = Modifier.size(20.dp)
                 )
@@ -1051,6 +1051,7 @@ fun WirelessPairingWizard(
     val isManual = host.isEmpty()
 
     val context = LocalContext.current
+    val developerSettingsOpenFailed = stringResource(R.string.developer_settings_open_failed)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1067,7 +1068,7 @@ fun WirelessPairingWizard(
                     modifier = Modifier.size(28.dp)
                 )
                 Text(
-                    text = "Wireless Pairing Wizard",
+                    text = stringResource(R.string.wireless_pairing_wizard),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -1102,16 +1103,13 @@ fun WirelessPairingWizard(
                 when (step) {
                     1 -> {
                         Text(
-                            text = "Step 1: Developer Options Setup",
+                            text = stringResource(R.string.pair_step1_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "To pair wirelessly, you must first enable Wireless Debugging on your device:\n" +
-                                    "1. Ensure you are connected to the same Wi-Fi network.\n" +
-                                    "2. Go to Android Developer Options.\n" +
-                                    "3. Scroll down and turn on Wireless Debugging.",
+                            text = stringResource(R.string.pair_step1_desc),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1122,7 +1120,7 @@ fun WirelessPairingWizard(
                                     val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
                                     context.startActivity(intent)
                                 } catch (e: Exception) {
-                                    Toast.makeText(context, "Could not open developer settings directly. Please open them from device settings.", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, developerSettingsOpenFailed, Toast.LENGTH_LONG).show()
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
@@ -1131,18 +1129,18 @@ fun WirelessPairingWizard(
                         ) {
                             Icon(Icons.Default.Settings, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Open Developer Settings")
+                            Text(stringResource(R.string.open_developer_settings))
                         }
                     }
                     2 -> {
                         Text(
-                            text = "Step 2: Enter Pairing Credentials",
+                            text = stringResource(R.string.pair_step2_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "Tap on \"Pair device with pairing code\" inside the Wireless Debugging screen on your phone. Then, enter the displayed details:",
+                            text = stringResource(R.string.pair_step2_desc),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1151,8 +1149,8 @@ fun WirelessPairingWizard(
                             OutlinedTextField(
                                 value = hostInput,
                                 onValueChange = { hostInput = it },
-                                label = { Text("Device IP Address") },
-                                placeholder = { Text("e.g. 192.168.1.100") },
+                                label = { Text(stringResource(R.string.device_ip_address)) },
+                                placeholder = { Text(stringResource(R.string.ip_address_placeholder)) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
@@ -1166,7 +1164,7 @@ fun WirelessPairingWizard(
                             placeholder = { Text(stringResource(R.string.pairing_code_placeholder)) },
                             isError = code.isNotEmpty() && code.length != 6,
                             supportingText = if (code.isNotEmpty() && code.length != 6) {
-                                { Text("The pairing code has exactly 6 digits") }
+                                { Text(stringResource(R.string.pairing_code_error)) }
                             } else null,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -1179,10 +1177,10 @@ fun WirelessPairingWizard(
                             value = port,
                             onValueChange = { port = it.filter(Char::isDigit).take(5) },
                             label = { Text(stringResource(R.string.pairing_port_label)) },
-                            placeholder = { Text("e.g. 37483") },
+                            placeholder = { Text(stringResource(R.string.pairing_port_placeholder)) },
                             isError = port.isNotEmpty() && !portValid,
                             supportingText = if (port.isNotEmpty() && !portValid) {
-                                { Text("Enter a port between 1 and 65535") }
+                                { Text(stringResource(R.string.pairing_port_error)) }
                             } else null,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
@@ -1192,7 +1190,7 @@ fun WirelessPairingWizard(
                     }
                     3 -> {
                         Text(
-                            text = "Step 3: Pairing Progress",
+                            text = stringResource(R.string.pair_step3_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -1206,7 +1204,7 @@ fun WirelessPairingWizard(
                                     verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                                    Text("Connecting to $hostInput:$port and performing Spake2 TLS handshake...", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(R.string.pairing_in_progress, hostInput, port), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             is app.p3dr0.scrcpyclient.adb.WirelessPairingState.PairingSuccess -> {
@@ -1221,8 +1219,8 @@ fun WirelessPairingWizard(
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(48.dp)
                                     )
-                                    Text("Pairing Succeeded!", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                    Text("Device has been successfully authorized and registered for wireless mirroring.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(R.string.pairing_succeeded_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                    Text(stringResource(R.string.pairing_succeeded_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             is app.p3dr0.scrcpyclient.adb.WirelessPairingState.Error -> {
@@ -1237,12 +1235,12 @@ fun WirelessPairingWizard(
                                         tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(48.dp)
                                     )
-                                    Text("Pairing Failed", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                                    Text(stringResource(R.string.pairing_failed_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
                                     Text(pairingState.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                                 }
                             }
                             else -> {
-                                Text("Starting pairing operation...", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.starting_pairing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -1259,7 +1257,7 @@ fun WirelessPairingWizard(
                         onClick = { step = 2 },
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Next")
+                        Text(stringResource(R.string.next))
                         Spacer(Modifier.width(4.dp))
                         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
@@ -1267,7 +1265,7 @@ fun WirelessPairingWizard(
                     TextButton(
                         onClick = { step = 1 }
                     ) {
-                        Text("Back")
+                        Text(stringResource(R.string.back))
                     }
                     Button(
                         onClick = {
@@ -1301,19 +1299,19 @@ fun WirelessPairingWizard(
                             onClick = onDismiss,
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Done")
+                            Text(stringResource(R.string.done))
                         }
                     } else if (pairingState is app.p3dr0.scrcpyclient.adb.WirelessPairingState.Error) {
                         TextButton(
                             onClick = { step = 2 }
                         ) {
-                            Text("Retry")
+                            Text(stringResource(R.string.retry))
                         }
                         Button(
                             onClick = onDismiss,
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Close")
+                            Text(stringResource(R.string.close))
                         }
                     }
                 }
@@ -1322,7 +1320,7 @@ fun WirelessPairingWizard(
         dismissButton = {
             if (step < 3) {
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         }

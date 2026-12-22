@@ -301,20 +301,20 @@ class MirrorViewModel @Inject constructor(
     }
     
     private fun getLocalizedErrorMessage(e: Throwable?): String {
-        if (e == null) return "Unknown error occurred"
+        if (e == null) return context.getString(app.p3dr0.scrcpyclient.R.string.error_unknown)
         val message = e.message
         val className = e.javaClass.simpleName
         
         return when {
-            e is java.io.EOFException -> "Connection lost: The device closed the stream abruptly."
-            e is java.net.ConnectException || message?.contains("refused", ignoreCase = true) == true -> 
-                "Connection refused: Ensure Wireless Debugging/ADB is enabled."
+            e is java.io.EOFException -> context.getString(app.p3dr0.scrcpyclient.R.string.error_connection_lost)
+            e is java.net.ConnectException || message?.contains("refused", ignoreCase = true) == true ->
+                context.getString(app.p3dr0.scrcpyclient.R.string.error_connection_refused)
             e is java.net.SocketTimeoutException || message?.contains("timeout", ignoreCase = true) == true ->
-                "Connection timed out: Check if the device is online and on the same network."
+                context.getString(app.p3dr0.scrcpyclient.R.string.error_connection_timeout)
             e is java.net.BindException || message?.contains("EADDRINUSE", ignoreCase = true) == true ->
-                "Port conflict: Local connection port is already in use."
-            message.isNullOrBlank() || message == "null" -> 
-                "Network error: $className (connection dropped)"
+                context.getString(app.p3dr0.scrcpyclient.R.string.error_port_conflict)
+            message.isNullOrBlank() || message == "null" ->
+                context.getString(app.p3dr0.scrcpyclient.R.string.error_network_generic, className)
             else -> message
         }
     }

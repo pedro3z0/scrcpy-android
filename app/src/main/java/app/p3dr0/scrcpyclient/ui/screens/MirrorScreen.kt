@@ -604,7 +604,7 @@ fun MirrorScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "Gamepad Profile: $selectedPresetName",
+                                text = stringResource(R.string.gamepad_profile_label, stringResource(presetLabelRes(selectedPresetName))),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold
@@ -615,7 +615,7 @@ fun MirrorScreen(
                             val presets = listOf("Default", "FPS Layout", "Racing Layout", "Custom Layout")
                             AlertDialog(
                                 onDismissRequest = { showPresetsMenu = false },
-                                title = { Text("Select Gamepad Layout Profile") },
+                                title = { Text(stringResource(R.string.gamepad_select_profile)) },
                                 text = {
                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         presets.forEach { preset ->
@@ -636,7 +636,7 @@ fun MirrorScreen(
                                                 ) {
                                                     RadioButton(selected = selectedPresetName == preset, onClick = null)
                                                     Spacer(modifier = Modifier.width(12.dp))
-                                                    Text(preset, fontWeight = FontWeight.Bold)
+                                                    Text(stringResource(presetLabelRes(preset)), fontWeight = FontWeight.Bold)
                                                 }
                                             }
                                         }
@@ -644,7 +644,7 @@ fun MirrorScreen(
                                 },
                                 confirmButton = {
                                     TextButton(onClick = { showPresetsMenu = false }) {
-                                        Text("Cancel")
+                                        Text(stringResource(R.string.cancel))
                                     }
                                 }
                             )
@@ -950,8 +950,8 @@ fun MirrorScreen(
                             value = remotePathToPull,
                             onValueChange = { remotePathToPull = it },
                             placeholder = { Text("/sdcard/Download") },
-                            label = { Text("Remote folder") },
-                            supportingText = { Text("Files are copied from this folder on the device to the local folder you choose next.") },
+                            label = { Text(stringResource(R.string.pull_folder_remote_label)) },
+                            supportingText = { Text(stringResource(R.string.pull_folder_remote_hint)) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -982,14 +982,14 @@ fun MirrorScreen(
                     showMacroNamingDialog = false
                     onMacroNameEntered = null
                 },
-                title = { Text("Save Macro") },
+                title = { Text(stringResource(R.string.macro_save_title)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Enter a name for your macro:", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.macro_save_desc), style = MaterialTheme.typography.bodyMedium)
                         OutlinedTextField(
                             value = macroSaveName,
                             onValueChange = { macroSaveName = it },
-                            placeholder = { Text("My Awesome Macro") },
+                            placeholder = { Text(stringResource(R.string.macro_name_placeholder)) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -997,12 +997,12 @@ fun MirrorScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = {
-                        val name = macroSaveName.ifBlank { "Unnamed Macro" }
+                        val name = macroSaveName.ifBlank { unnamedMacroLabel }
                         onMacroNameEntered?.invoke(name)
                         showMacroNamingDialog = false
                         onMacroNameEntered = null
                     }) {
-                        Text("Save")
+                        Text(stringResource(R.string.save))
                     }
                 },
                 dismissButton = {
@@ -1010,7 +1010,7 @@ fun MirrorScreen(
                         showMacroNamingDialog = false
                         onMacroNameEntered = null
                     }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             )
@@ -1091,14 +1091,14 @@ fun MetricsOverlay(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "STREAM PERFORMANCE",
+                    text = stringResource(R.string.metrics_stream_performance),
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary,
                     letterSpacing = 1.sp
                 )
                 Text(
-                    text = "${dimensions.width}x${dimensions.height}",
+                    text = stringResource(R.string.metrics_dimensions_value, dimensions.width, dimensions.height),
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
@@ -1111,8 +1111,8 @@ fun MetricsOverlay(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Bottom
                 ) {
-                    Text("Framerate", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
-                    Text("$fps FPS", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.metrics_framerate), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.metrics_fps_value, fps), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
                 }
                 
                 RollingMetricGraph(
@@ -1131,9 +1131,9 @@ fun MetricsOverlay(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Bottom
                 ) {
-                    Text("Video Latency", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.metrics_video_latency), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                     val latencyColor = if (videoLatency < 35) Color(0xFF4CAF50) else if (videoLatency < 75) Color(0xFFFFC107) else Color(0xFFF44336)
-                    Text("${videoLatency}ms", style = MaterialTheme.typography.bodyMedium, color = latencyColor, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.metrics_ms_value, videoLatency), style = MaterialTheme.typography.bodyMedium, color = latencyColor, fontWeight = FontWeight.ExtraBold)
                 }
                 
                 RollingMetricGraph(
@@ -1152,12 +1152,12 @@ fun MetricsOverlay(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("BITRATE", style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
-                    Text("%.1f Mbps".format(bitrate / 1_000_000f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.metrics_bitrate), style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                    Text(stringResource(R.string.metrics_mbps_value, bitrate / 1_000_000f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("INPUT LAG", style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
-                    Text("${inputLatency}ms", style = MaterialTheme.typography.labelMedium, color = if (inputLatency < 20) Color(0xFF4CAF50) else Color(0xFFFFC107), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.metrics_input_lag), style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                    Text(stringResource(R.string.metrics_ms_value, inputLatency), style = MaterialTheme.typography.labelMedium, color = if (inputLatency < 20) Color(0xFF4CAF50) else Color(0xFFFFC107), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -1258,7 +1258,7 @@ fun ConnectionStatusBadge(
             Icon(
                 imageVector = Icons.Default.Circle,
                 // The colored dot alone is not accessible nor color-blind friendly.
-                contentDescription = if (isConnected) "Connected" else "Disconnected",
+                contentDescription = stringResource(if (isConnected) R.string.status_connected else R.string.status_disconnected),
                 modifier = Modifier.size(8.dp),
                 tint = if (isConnected) Color(0xFF4CAF50) else Color(0xFFF44336)
             )
@@ -1279,15 +1279,15 @@ fun ConnectionStatusBadge(
                     is HidHealthStatus.Idle -> Color.Gray
                 }
                 val healthLabel = when (hidHealth) {
-                    is HidHealthStatus.Healthy -> "healthy"
-                    is HidHealthStatus.Initializing -> "initializing"
-                    is HidHealthStatus.Warning -> "warning"
-                    is HidHealthStatus.Error -> "error"
-                    is HidHealthStatus.Idle -> "idle"
+                    is HidHealthStatus.Healthy -> stringResource(R.string.hid_health_healthy)
+                    is HidHealthStatus.Initializing -> stringResource(R.string.hid_health_initializing)
+                    is HidHealthStatus.Warning -> stringResource(R.string.hid_health_warning)
+                    is HidHealthStatus.Error -> stringResource(R.string.hid_health_error)
+                    is HidHealthStatus.Idle -> stringResource(R.string.hid_health_idle)
                 }
                 Icon(
                     imageVector = Icons.Default.Circle,
-                    contentDescription = "HID input: $healthLabel",
+                    contentDescription = stringResource(R.string.hid_input_status, healthLabel),
                     modifier = Modifier.size(8.dp),
                     tint = healthColor
                 )
@@ -1296,3 +1296,10 @@ fun ConnectionStatusBadge(
     }
 }
 
+/** Maps a gamepad preset name to its localized label. */
+private fun presetLabelRes(name: String): Int = when (name) {
+    "FPS Layout" -> R.string.gamepad_preset_fps
+    "Racing Layout" -> R.string.gamepad_preset_racing
+    "Custom Layout" -> R.string.gamepad_preset_custom
+    else -> R.string.gamepad_preset_default
+}

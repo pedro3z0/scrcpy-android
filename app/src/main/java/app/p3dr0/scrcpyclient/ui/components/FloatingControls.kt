@@ -160,7 +160,7 @@ fun FloatingControls(
                 ) {
                     Icon(
                         imageVector = Icons.Default.DragIndicator,
-                        contentDescription = "Drag Handle",
+                        contentDescription = stringResource(R.string.drag_handle),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                         modifier = Modifier.size(22.dp)
                     )
@@ -185,7 +185,7 @@ fun FloatingControls(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PushPin,
-                        contentDescription = "Pin Controls",
+                        contentDescription = stringResource(R.string.pin_controls),
                         tint = if (isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
@@ -206,7 +206,7 @@ fun FloatingControls(
                 ) {
                     Icon(
                         imageVector = if (expanded) Icons.Default.ChevronLeft else Icons.Default.ChevronRight,
-                        contentDescription = "Toggle Menu",
+                        contentDescription = stringResource(R.string.toggle_menu),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )

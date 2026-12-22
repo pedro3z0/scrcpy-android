@@ -304,6 +304,98 @@
     <string name="logs_clear_title">Clear all logs?</string>
     <string name="logs_clear_message">All log entries will be removed. This cannot be undone.</string>
 
+    <!-- Connection screen -->
+    <string name="wireless_mirroring">Wireless mirroring</string>
+    <string name="port_unlimited_hint">0 = unlimited</string>
+    <string name="missing_requirements">Missing Requirements</string>
+    <string name="wifi_disconnected">Wi-Fi is disconnected</string>
+    <string name="shizuku_permission_missing">Shizuku permission missing</string>
+    <string name="root_access_missing">Root access missing or denied</string>
+    <string name="wireless_debugging_disabled">Wireless Debugging is disabled</string>
+    <string name="notification_permission_missing">Notification permission missing</string>
+    <string name="open">Open</string>
+    <string name="grant">Grant</string>
+    <string name="allow">Allow</string>
+    <string name="help">Help</string>
+    <string name="advanced_connection">Advanced Connection</string>
+    <string name="host_ip_address">Host / IP Address</string>
+    <string name="port_auto_label">Port (0 = auto)</string>
+    <string name="history_heading">History</string>
+    <string name="history_last_seen_port">Last seen at port %1$d</string>
+    <string name="history_delete">Delete from history</string>
+    <string name="connecting_wait">This might take a few seconds</string>
+    <string name="adb_state_pushing_server">Pushing Server…</string>
+    <string name="adb_state_forwarding_tunnels">Forwarding Tunnels…</string>
+    <string name="adb_state_waking_server">Waking up Server…</string>
+    <string name="adb_state_handshaking">Handshaking…</string>
+    <string name="adb_state_connecting">Connecting…</string>
+    <string name="no_wireless_devices">No wireless devices found</string>
+    <string name="no_wireless_devices_hint">Enable Wireless Debugging on the target device to discover it automatically, or pair manually.</string>
+
+    <!-- Wireless pairing wizard -->
+    <string name="wireless_pairing_wizard">Wireless Pairing Wizard</string>
+    <string name="pair_step1_title">Step 1: Developer Options Setup</string>
+    <string name="pair_step1_desc">To pair wirelessly, you must first enable Wireless Debugging on your device:\n1. Ensure you are connected to the same Wi-Fi network.\n2. Go to Android Developer Options.\n3. Scroll down and turn on Wireless Debugging.</string>
+    <string name="open_developer_settings">Open Developer Settings</string>
+    <string name="developer_settings_open_failed">Could not open developer settings directly. Please open them from device settings.</string>
+    <string name="pair_step2_title">Step 2: Enter Pairing Credentials</string>
+    <string name="pair_step2_desc">Tap on \"Pair device with pairing code\" inside the Wireless Debugging screen on your phone. Then, enter the displayed details:</string>
+    <string name="device_ip_address">Device IP Address</string>
+    <string name="ip_address_placeholder">e.g. 192.168.1.100</string>
+    <string name="pairing_port_placeholder">e.g. 37483</string>
+    <string name="pairing_code_error">The pairing code has exactly 6 digits</string>
+    <string name="pairing_port_error">Enter a port between 1 and 65535</string>
+    <string name="pair_step3_title">Step 3: Pairing Progress</string>
+    <string name="pairing_in_progress">Connecting to %1$s:%2$s and performing Spake2 TLS handshake…</string>
+    <string name="pairing_succeeded_title">Pairing Succeeded!</string>
+    <string name="pairing_succeeded_desc">Device has been successfully authorized and registered for wireless mirroring.</string>
+    <string name="pairing_failed_title">Pairing Failed</string>
+    <string name="starting_pairing">Starting pairing operation…</string>
+    <string name="next">Next</string>
+    <string name="done">Done</string>
+    <string name="close">Close</string>
+    <string name="ready_to_pair">Ready to Pair</string>
+
+    <!-- Settings extras -->
+    <string name="quick_presets">Quick Presets</string>
+    <string name="presets_hint">Presets set bitrate, display buffer, max size and codec together.</string>
+    <string name="display_buffer">Display Buffer</string>
+    <string name="display_buffer_hint">Add latency to smooth out jitter (0 ms = lowest latency)</string>
+    <string name="buffer_none">None</string>
+    <string name="buffer_ms_value">%1$d ms</string>
+    <string name="audio_duplication">Audio Duplication</string>
+    <string name="audio_duplication_hint">Keep audio playing on the device while mirroring</string>
+    <string name="video_encoder">Video Encoder</string>
+    <string name="audio_encoder">Audio Encoder</string>
+    <string name="encoder_optional_hint">Optional, e.g. %1$s</string>
+    <string name="input_and_control">Input &amp; Control</string>
+    <string name="gamepad_layout_editor_action">Gamepad Layout Editor</string>
+    <string name="macro_management_action">Macro Management</string>
+    <string name="metrics_overlay_title">Show Performance Metrics</string>
+    <string name="metrics_overlay_hint">Overlay with FPS, latency and bitrate</string>
+    <string name="metrics_refresh_value">Metrics Refresh Rate: %1$d ms</string>
+
+    <!-- Floating controls -->
+    <string name="drag_handle">Drag Handle</string>
+    <string name="pin_controls">Pin Controls</string>
+    <string name="toggle_menu">Toggle Menu</string>
+
+    <!-- Macro list -->
+    <string name="macro_empty_hint">Record actions while mirroring, or build one by hand.</string>
+
+    <!-- Errors -->
+    <string name="error_unknown">Unknown error occurred</string>
+    <string name="error_connection_lost">Connection lost: the device closed the stream abruptly.</string>
+    <string name="error_connection_refused">Connection refused: ensure Wireless Debugging/ADB is enabled.</string>
+    <string name="error_connection_timeout">Connection timed out: check if the device is online and on the same network.</string>
+    <string name="error_port_conflict">Port conflict: local connection port is already in use.</string>
+    <string name="error_network_generic">Network error: %1$s (connection dropped)</string>
+    <string name="error_wireless_requires_android11">Wireless pairing requires Android 11+</string>
+    <string name="error_pairing_failed_hint">Pairing failed. Verify the code is correct and the pairing dialog is open on the target device.</string>
+    <string name="error_pairing_failed">Pairing failed: %1$s</string>
+    <string name="error_connection_failed_unknown">Connection failed (unknown reason)</string>
+    <string name="error_connection_generic">Connection error: %1$s</string>
+
     <!-- About -->
     <string name="about">About</string>
     <string name="about_app_name">Scrcpy Android Client</string>
@@ -319,10 +411,121 @@
     <string name="record_new_macro">Record new macro</string>
     <string name="stop_recording_macro">Stop recording macro</string>
     <string name="macro_actions_count">%1$d actions</string>
-    <string name="recording_macro_hud">RECORDING MACRO</string>
+    <string name="recording_macro_hud">Recording macro</string>
     <string name="stop">Stop</string>
     <plurals name="macro_actions_captured">
         <item quantity="one">%1$d action captured</item>
         <item quantity="other">%1$d actions captured</item>
     </plurals>
+
+    <!-- Mirror overlays -->
+    <string name="gamepad_profile_label">Gamepad Profile: %1$s</string>
+    <string name="gamepad_select_profile">Select Gamepad Layout Profile</string>
+    <string name="gamepad_preset_default">Default</string>
+    <string name="gamepad_preset_fps">FPS Layout</string>
+    <string name="gamepad_preset_racing">Racing Layout</string>
+    <string name="gamepad_preset_custom">Custom Layout</string>
+    <string name="pull_folder_remote_label">Remote folder</string>
+    <string name="pull_folder_remote_hint">Files are copied from this folder on the device to the local folder you choose next.</string>
+    <string name="macro_name_placeholder">My Awesome Macro</string>
+    <string name="metrics_stream_performance">Stream performance</string>
+    <string name="metrics_dimensions_value">%1$dx%2$d</string>
+    <string name="metrics_framerate">Framerate</string>
+    <string name="metrics_fps_value">%1$d FPS</string>
+    <string name="metrics_video_latency">Video Latency</string>
+    <string name="metrics_ms_value">%1$d ms</string>
+    <string name="metrics_bitrate">Bitrate</string>
+    <string name="metrics_mbps_value">%1$.1f Mbps</string>
+    <string name="metrics_input_lag">Input lag</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="hid_input_status">HID input: %1$s</string>
+    <string name="hid_health_healthy">healthy</string>
+    <string name="hid_health_initializing">initializing</string>
+    <string name="hid_health_warning">warning</string>
+    <string name="hid_health_error">error</string>
+    <string name="hid_health_idle">idle</string>
+    <string name="macro_running">Running macro: %1$s</string>
+
+    <!-- Macro editor -->
+    <string name="macro_editor_new_title">New Macro</string>
+    <string name="macro_editor_edit_title">Edit Macro</string>
+    <string name="macro_name_label">Macro Name</string>
+    <string name="macro_actions_sequence">Actions Sequence (%1$d)</string>
+    <string name="macro_add_action">Add Action</string>
+    <string name="macro_no_actions">No actions added yet. Tap \'Add Action\' below to start.</string>
+    <string name="macro_not_found">Macro not found</string>
+    <string name="macro_not_found_desc">It may have been deleted or renamed.</string>
+    <string name="macro_discard_changes">Discard changes?</string>
+    <string name="macro_discard_changes_desc">Your edits to this macro will be lost.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="macro_delete_action_title">Delete action?</string>
+    <string name="macro_delete_action_desc">This action will be removed from the macro.</string>
+    <string name="macro_delete_action">Delete Action</string>
+    <string name="move_up">Move Up</string>
+    <string name="move_down">Move Down</string>
+    <string name="edit_action">Edit Action</string>
+
+    <string name="action_type_label">Action Type</string>
+    <string name="action_select_type">Select Type</string>
+    <string name="action_add_title">Add Action</string>
+    <string name="action_edit_title">Edit Action</string>
+    <string name="confirm">Confirm</string>
+
+    <string name="action_type_tap">Tap</string>
+    <string name="action_type_swipe">Swipe</string>
+    <string name="action_type_wait">Wait</string>
+    <string name="action_type_key">Key Press</string>
+    <string name="action_type_text">Input Text</string>
+    <string name="action_type_paste">Paste Text</string>
+    <string name="action_type_launch">Launch App</string>
+    <string name="action_type_system">System Action</string>
+    <string name="action_type_scroll">Scroll</string>
+    <string name="action_type_other">Action</string>
+    <string name="action_custom_details">Custom action details</string>
+    <string name="action_tap_summary">At (%1$d%%, %2$d%%)</string>
+    <string name="action_swipe_summary">From (%1$d%%, %2$d%%) to (%3$d%%, %4$d%%) in %5$d ms</string>
+    <string name="action_wait_summary">For %1$d ms</string>
+    <string name="action_keycode_summary">Android Keycode %1$d</string>
+    <string name="action_text_summary">Type: \"%1$s\"</string>
+    <string name="action_paste_summary">Paste: \"%1$s\"</string>
+    <string name="action_package_summary">Package: %1$s</string>
+    <string name="action_system_summary">Type: %1$s</string>
+    <string name="action_scroll_summary">At (%1$d%%, %2$d%%) delta (%3$s, %4$s)</string>
+
+    <string name="field_normalized_x">Normalized X (0.0 to 1.0)</string>
+    <string name="field_normalized_y">Normalized Y (0.0 to 1.0)</string>
+    <string name="field_start_x">Start X (0.0 to 1.0)</string>
+    <string name="field_start_y">Start Y (0.0 to 1.0)</string>
+    <string name="field_end_x">End X (0.0 to 1.0)</string>
+    <string name="field_end_y">End Y (0.0 to 1.0)</string>
+    <string name="field_duration_ms">Duration (ms)</string>
+    <string name="field_common_keys">Common Keys</string>
+    <string name="field_custom_keycode">Custom Keycode</string>
+    <string name="field_android_keycode">Android Keycode</string>
+    <string name="field_text_inject">Text content to inject</string>
+    <string name="field_text_paste">Text content to paste</string>
+    <string name="field_package_name">Android Package Name</string>
+    <string name="field_system_action_type">System Action Type</string>
+    <string name="field_horizontal_scroll">Horizontal Scroll (-1.0 to 1.0)</string>
+    <string name="field_vertical_scroll">Vertical Scroll (-1.0 to 1.0)</string>
+
+    <string name="key_back">Back (KEYCODE_BACK)</string>
+    <string name="key_home">Home (KEYCODE_HOME)</string>
+    <string name="key_power">Power (KEYCODE_POWER)</string>
+    <string name="key_recents">Recents (KEYCODE_APP_SWITCH)</string>
+    <string name="key_volume_up">Volume Up (KEYCODE_VOLUME_UP)</string>
+    <string name="key_volume_down">Volume Down (KEYCODE_VOLUME_DOWN)</string>
+    <string name="key_enter">Enter (KEYCODE_ENTER)</string>
+    <string name="key_escape">Escape (KEYCODE_ESCAPE)</string>
+
+    <string name="validation_coordinates">Coordinates must be between 0.0 and 1.0.</string>
+    <string name="validation_swipe">Coordinates must be 0.0-1.0 and the duration at least 50 ms.</string>
+    <string name="validation_wait">Wait time must be at least 1 ms.</string>
+    <string name="validation_keycode">Enter a numeric Android key code.</string>
+    <string name="validation_text">Text cannot be empty.</string>
+    <string name="validation_package">Package name cannot be empty.</string>
+    <string name="validation_scroll">Position 0.0-1.0 and numeric scroll values.</string>
+    <string name="validation_generic">Fill in the form to continue.</string>
 </resources>
