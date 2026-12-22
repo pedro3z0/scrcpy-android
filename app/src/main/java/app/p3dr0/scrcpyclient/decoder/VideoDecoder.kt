@@ -192,6 +192,11 @@ class VideoDecoder(
         }
         
         if (packet.pts > 0) {
+            // Bound the map: frames dropped by the codec never reach
+            // onOutputBufferAvailable, so their entries would leak.
+            if (ptsToReceptionTime.size > 120) {
+                ptsToReceptionTime.clear()
+            }
             ptsToReceptionTime[packet.pts] = packet.receptionTime
         }
         packetQueue.offer(packet)

@@ -36,7 +36,16 @@ class AudioDecoder(
     }
     
     private var mediaCodec: MediaCodec? = null
+
+    @Volatile
     private var audioTrack: AudioTrack? = null
+
+    @Volatile
+    private var currentSampleRate: Int = 0
+
+    @Volatile
+    private var currentChannelCount: Int = 0
+
     private var handlerThread: HandlerThread? = null
     private var handler: Handler? = null
     
@@ -52,27 +61,30 @@ class AudioDecoder(
     /**
      * Configures the audio decoder with codec-specific data.
      */
-    fun configure(csd: ByteBuffer? = null) = synchronized(this) {
-        if (isRunning.get() || mediaCodec != null) return@synchronized
-        val channelMask = when (channelCount) {
+    /**
+     * Opens (or re-opens) the [AudioTrack] for the given PCM format.
+     * The decoder's real output format is only known after it starts, so this
+     * may be called again from [DecoderCallback.onOutputFormatChanged].
+     */
+    private fun openAudioTrack(rate: Int, channels: Int) = synchronized(this) {
+        if (rate <= 0 || channels <= 0) return@synchronized
+
+        val channelMask = when (channels) {
             1 -> AudioFormat.CHANNEL_OUT_MONO
             2 -> AudioFormat.CHANNEL_OUT_STEREO
             else -> AudioFormat.CHANNEL_OUT_STEREO
         }
-        
+
         val minBufferSize = AudioTrack.getMinBufferSize(
-            sampleRate,
+            rate,
             channelMask,
             AudioFormat.ENCODING_PCM_16BIT
         )
-        
-        DebugLog.d(TAG, "Min audio buffer size: $minBufferSize")
-        if (minBufferSize <= 0) {
-            DebugLog.e(TAG, "Invalid audio buffer size, audio might not work")
-        }
+
+        DebugLog.d(TAG, "Opening AudioTrack: ${rate}Hz ${channels}ch, min buffer: $minBufferSize")
 
         try {
-            audioTrack = AudioTrack.Builder()
+            val track = AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -81,7 +93,7 @@ class AudioDecoder(
                 )
                 .setAudioFormat(
                     AudioFormat.Builder()
-                        .setSampleRate(sampleRate)
+                        .setSampleRate(rate)
                         .setChannelMask(channelMask)
                         .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                         .build()
@@ -89,12 +101,31 @@ class AudioDecoder(
                 .setBufferSizeInBytes(kotlin.math.max(minBufferSize, 1024) * 4)
                 .setTransferMode(AudioTrack.MODE_STREAM)
                 .build()
-            
-            audioTrack?.play()
+
+            track.play()
+
+            val old = audioTrack
+            audioTrack = track
+            currentSampleRate = rate
+            currentChannelCount = channels
+
+            try {
+                old?.stop()
+                old?.release()
+            } catch (e: Exception) {
+                DebugLog.w(TAG, "Error releasing previous AudioTrack", e)
+            }
         } catch (e: Exception) {
             DebugLog.e(TAG, "Failed to initialize AudioTrack", e)
         }
-        
+    }
+
+    fun configure(csd: ByteBuffer? = null) = synchronized(this) {
+        if (isRunning.get() || mediaCodec != null) return@synchronized
+
+        // Optimistic format; corrected when the decoder reports its real one.
+        openAudioTrack(sampleRate, channelCount)
+
         val format = MediaFormat.createAudioFormat(codec.mimeType, sampleRate, channelCount)
         
         csd?.let {
@@ -315,6 +346,12 @@ class AudioDecoder(
             val newSampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             val newChannelCount = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
             DebugLog.d(TAG, "Audio format changed: ${newSampleRate}Hz, ${newChannelCount}ch")
+
+            // The stream format may differ from the initial guess (e.g. AAC
+            // at 44.1 kHz): recreate the AudioTrack so speed and pitch match.
+            if (newSampleRate != currentSampleRate || newChannelCount != currentChannelCount) {
+                openAudioTrack(newSampleRate, newChannelCount)
+            }
         }
     }
 }
