@@ -102,6 +102,7 @@ fun MirrorScreen(
     val hidHealth by viewModel.hidHealthStatus.collectAsState()
     
     val context = LocalContext.current
+    val unnamedMacroLabel = stringResource(R.string.macro_unnamed)
     var isInPipMode by remember { mutableStateOf(false) }
     
     // Metrics overlay position state
@@ -198,7 +199,7 @@ fun MirrorScreen(
                 }
                 is UiEvent.RequestMacroName -> {
                     val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-                    macroSaveName = "${context.getString(R.string.macro_unnamed)} $timestamp"
+                    macroSaveName = "$unnamedMacroLabel $timestamp"
                     onMacroNameEntered = event.onNameEntered
                     showMacroNamingDialog = true
                 }

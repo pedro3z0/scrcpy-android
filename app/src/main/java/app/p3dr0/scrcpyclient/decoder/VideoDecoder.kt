@@ -36,7 +36,7 @@ class VideoDecoder(
     fun setSurface(newSurface: Surface?) = synchronized(this) {
         activeSurface = newSurface
         val codec = mediaCodec
-        if (codec != null && newSurface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (codec != null && newSurface != null) {
             try {
                 codec.setOutputSurface(newSurface)
                 DebugLog.i(TAG, "Video decoder output surface updated")

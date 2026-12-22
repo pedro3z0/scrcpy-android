@@ -535,7 +535,7 @@ class AdbConnectionManager @Inject constructor(
                         } catch (e: Exception) {
                             DebugLog.w(TAG, "Failed to set SO_REUSEADDR option on ServerSocket", e)
                         }
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
                             try {
                                 serverSocket.setOption(java.net.StandardSocketOptions.SO_REUSEPORT, true)
                             } catch (e: Exception) {

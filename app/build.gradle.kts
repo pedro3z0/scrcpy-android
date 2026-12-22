@@ -30,11 +30,17 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
+    }
+
+    lint {
+        // Translations are partially maintained (pt-BR); do not fail on the gap.
+        disable += "MissingTranslation"
     }
     
     compileOptions {

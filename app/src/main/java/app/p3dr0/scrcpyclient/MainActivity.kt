@@ -70,9 +70,12 @@ class MainActivity : ComponentActivity() {
         if (!isMirroring) return
         
         try {
-            val params = android.app.PictureInPictureParams.Builder()
-                .build()
-            enterPictureInPictureMode(params)
+            val builder = android.app.PictureInPictureParams.Builder()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Enter PiP automatically when the user leaves the app.
+                builder.setAutoEnterEnabled(true)
+            }
+            enterPictureInPictureMode(builder.build())
         } catch (e: Exception) {
             // Ignore errors if PiP is not supported or we are in a state that can't enter PiP
         }
