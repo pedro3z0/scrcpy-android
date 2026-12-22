@@ -282,6 +282,11 @@ fun FloatingControls(
                             tint = MaterialTheme.colorScheme.primary,
                             label = stringResource(R.string.saved_macros)
                         )
+                        PillButton(
+                            icon = Icons.AutoMirrored.Filled.Help,
+                            onClick = { showHelp = true; onInteraction() },
+                            label = stringResource(R.string.control_help)
+                        )
                     }
                 }
             }
