@@ -8,6 +8,13 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Keep the client protocol version in sync with the scrcpy submodule.
+val scrcpyVersion: String = file("../scrcpy/meson.build")
+    .takeIf { it.exists() }
+    ?.readText()
+    ?.let { text -> Regex("""version\s*:\s*'([^']+)'""").find(text)?.groupValues?.get(1) }
+    ?: "5.1"
+
 android {
     namespace = "app.p3dr0.scrcpyclient"
     compileSdk = 37
@@ -19,6 +26,9 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
+
+        // The scrcpy server rejects clients with a different version.
+        buildConfigField("String", "SCRCPY_SERVER_VERSION", "\"$scrcpyVersion\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         
@@ -54,6 +64,7 @@ android {
     
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     
     packaging {

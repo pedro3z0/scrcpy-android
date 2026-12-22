@@ -6,9 +6,10 @@ package app.p3dr0.scrcpyclient.util
 object Constants {
     /**
      * scrcpy server version spoken by this client.
-     * Must match the bundled server (built from the `scrcpy` git submodule).
+     * Generated at build time from the `scrcpy` git submodule (meson.build),
+     * so client and server never drift apart.
      */
-    const val SCRCPY_SERVER_VERSION = "5.1"
+    val SCRCPY_SERVER_VERSION: String = app.p3dr0.scrcpyclient.BuildConfig.SCRCPY_SERVER_VERSION
 
     /** Default scrcpy server port. */
     const val DEFAULT_PORT = 27183
