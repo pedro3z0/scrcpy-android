@@ -32,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.res.stringResource
+import app.p3dr0.scrcpyclient.R
 import app.p3dr0.scrcpyclient.util.DebugLog
 import app.p3dr0.scrcpyclient.util.LogEntry
 import app.p3dr0.scrcpyclient.util.LogLevel
@@ -51,6 +53,8 @@ fun LogsScreen() {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val logsCopiedMessage = stringResource(R.string.logs_copied)
+    val entryCopiedMessage = stringResource(R.string.logs_entry_copied)
 
     val filtered = remember(entries, filterLevel, searchQuery) {
         val level = filterLevel
@@ -85,7 +89,7 @@ fun LogsScreen() {
                         scope.launch { listState.animateScrollToItem(filtered.size - 1) }
                     }
                 ) {
-                    Icon(Icons.Default.ArrowDownward, contentDescription = "Scroll to latest")
+                    Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.logs_scroll_to_latest))
                 }
             }
         },
@@ -93,25 +97,25 @@ fun LogsScreen() {
             TopAppBar(
                 title = { 
                     val levelSuffix = filterLevel?.let { " (${it.name})" } ?: ""
-                    Text("Logs$levelSuffix") 
+                    Text(stringResource(R.string.logs_title) + levelSuffix) 
                 },
                 actions = {
                     IconButton(onClick = { showSearch = !showSearch; if (!showSearch) searchQuery = "" }) {
                         Icon(
                             if (showSearch) Icons.Default.Close else Icons.Default.Search,
-                            contentDescription = if (showSearch) "Close search" else "Search logs"
+                            contentDescription = stringResource(if (showSearch) R.string.logs_close_search else R.string.logs_search)
                         )
                     }
                     Box {
                         IconButton(onClick = { showFilterMenu = true }) {
-                            Icon(Icons.Default.FilterList, contentDescription = "Filter")
+                            Icon(Icons.Default.FilterList, contentDescription = stringResource(R.string.logs_filter))
                         }
                         DropdownMenu(
                             expanded = showFilterMenu,
                             onDismissRequest = { showFilterMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("All") },
+                                text = { Text(stringResource(R.string.logs_filter_all)) },
                                 onClick = { filterLevel = null; showFilterMenu = false }
                             )
                             LogLevel.entries.forEach { level ->
@@ -127,13 +131,13 @@ fun LogsScreen() {
                     IconButton(onClick = {
                         scope.launch {
                             clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("scrcpy-logs", DebugLog.exportAll())))
-                            Toast.makeText(context, "Logs copied", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, logsCopiedMessage, Toast.LENGTH_SHORT).show()
                         }
                     }) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = "Copy All")
+                        Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.logs_copy_all))
                     }
                     IconButton(onClick = { showClearDialog = true }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Clear", tint = MaterialTheme.colorScheme.error)
+                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.logs_clear), tint = MaterialTheme.colorScheme.error)
                     }
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0)
@@ -145,7 +149,7 @@ fun LogsScreen() {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search tag or message") },
+                    placeholder = { Text(stringResource(R.string.logs_search_placeholder)) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier
@@ -156,7 +160,7 @@ fun LogsScreen() {
 
             filterLevel?.let {
                 Text(
-                    text = "Showing: ${it.name}+",
+                    text = stringResource(R.string.logs_showing_level, it.name),
                     style = MaterialTheme.typography.labelSmall,
                     color = colorForLevel(it),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
@@ -169,14 +173,14 @@ fun LogsScreen() {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            "No log entries",
+                            stringResource(R.string.logs_empty),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (searchQuery.isNotBlank() || filterLevel != null) {
                             Spacer(Modifier.height(8.dp))
                             TextButton(onClick = { searchQuery = ""; filterLevel = null }) {
-                                Text("Reset filters")
+                                Text(stringResource(R.string.logs_reset_filters))
                             }
                         }
                     }
@@ -205,7 +209,7 @@ fun LogsScreen() {
                                     clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("scrcpy-log-entry", logText)))
                                 }
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                Toast.makeText(context, "Log entry copied", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, entryCopiedMessage, Toast.LENGTH_SHORT).show()
                             }
                         )
                     }
@@ -218,18 +222,18 @@ fun LogsScreen() {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
             icon = { Icon(Icons.Default.Delete, contentDescription = null) },
-            title = { Text("Clear all logs?") },
-            text = { Text("All log entries will be removed. This cannot be undone.") },
+            title = { Text(stringResource(R.string.logs_clear_title)) },
+            text = { Text(stringResource(R.string.logs_clear_message)) },
             confirmButton = {
                 TextButton(onClick = {
                     DebugLog.clear()
                     showClearDialog = false
                 }) {
-                    Text("Clear", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.clear), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showClearDialog = false }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }

@@ -237,6 +237,16 @@
     <string name="select_all">Select All</string>
     <string name="deselect_all">Deselect All</string>
     <string name="assign">Assign</string>
+
+    <!-- Gamepad Layout Editor -->
+    <string name="gamepad_layout_editor">Layout Editor</string>
+    <string name="landscape">Landscape</string>
+    <string name="portrait">Portrait</string>
+    <string name="gamepad_reset_layout">Reset layout</string>
+    <string name="gamepad_reset_confirm">Reset the layout to the defaults? Your current placement will be lost.</string>
+    <string name="gamepad_save_layout">Save Layout</string>
+    <string name="reset">Reset</string>
+    <string name="save">Save</string>
     
     <string name="ctrl_back_name">Back Button</string>
     <string name="ctrl_back_desc">Android Back action (Long press for Home)</string>
@@ -275,6 +285,24 @@
     <string name="pull_folder_title">Download Folder</string>
     <string name="pull_folder_desc">Enter the remote path on the device:</string>
     <string name="select_destination">Select Destination</string>
+
+    <!-- Logs -->
+    <string name="logs_title">Logs</string>
+    <string name="logs_filter">Filter</string>
+    <string name="logs_filter_all">All</string>
+    <string name="logs_copy_all">Copy All</string>
+    <string name="logs_clear">Clear logs</string>
+    <string name="logs_search">Search logs</string>
+    <string name="logs_close_search">Close search</string>
+    <string name="logs_search_placeholder">Search tag or message</string>
+    <string name="logs_empty">No log entries</string>
+    <string name="logs_reset_filters">Reset filters</string>
+    <string name="logs_showing_level">Showing: %1$s+</string>
+    <string name="logs_copied">Logs copied</string>
+    <string name="logs_entry_copied">Log entry copied</string>
+    <string name="logs_scroll_to_latest">Scroll to latest</string>
+    <string name="logs_clear_title">Clear all logs?</string>
+    <string name="logs_clear_message">All log entries will be removed. This cannot be undone.</string>
 
     <!-- About -->
     <string name="about">About</string>

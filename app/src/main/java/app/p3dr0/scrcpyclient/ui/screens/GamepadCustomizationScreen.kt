@@ -59,35 +59,37 @@ fun GamepadCustomizationScreen(
 
     var isEditingLandscape by remember { mutableStateOf(true) }
     var selectedButton by remember { mutableStateOf<String?>(null) }
+    var showResetDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Layout Editor") },
+                title = { Text(stringResource(R.string.gamepad_layout_editor)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
                 },
                 actions = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Landscape", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            stringResource(if (isEditingLandscape) R.string.landscape else R.string.portrait),
+                            style = MaterialTheme.typography.labelMedium
+                        )
                         Switch(
                             checked = isEditingLandscape,
                             onCheckedChange = { isEditingLandscape = it },
                             modifier = Modifier.scale(0.7f).padding(horizontal = 4.dp)
                         )
                     }
-                    IconButton(onClick = {
-                        currentLayout = GamepadLayout.DEFAULT
-                    }) {
+                    IconButton(onClick = { showResetDialog = true }) {
                         Icon(
                             androidx.compose.material.icons.Icons.Default.Refresh,
-                            contentDescription = "Reset"
+                            contentDescription = stringResource(R.string.gamepad_reset_layout)
                         )
                     }
                 },
@@ -107,7 +109,7 @@ fun GamepadCustomizationScreen(
             ) {
                 Icon(androidx.compose.material.icons.Icons.Default.Check, null)
                 Spacer(Modifier.width(8.dp))
-                Text("Save Layout")
+                Text(stringResource(R.string.gamepad_save_layout))
             }
         }
     ) { padding ->
@@ -399,6 +401,26 @@ fun GamepadCustomizationScreen(
                 }
             }
         }
+    }
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            icon = { Icon(androidx.compose.material.icons.Icons.Default.Refresh, contentDescription = null) },
+            title = { Text(stringResource(R.string.gamepad_reset_layout)) },
+            text = { Text(stringResource(R.string.gamepad_reset_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    currentLayout = GamepadLayout.DEFAULT
+                    showResetDialog = false
+                }) {
+                    Text(stringResource(R.string.reset), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
     }
 }
 
