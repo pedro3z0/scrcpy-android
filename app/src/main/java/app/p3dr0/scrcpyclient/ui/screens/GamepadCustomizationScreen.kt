@@ -39,6 +39,7 @@ import app.p3dr0.scrcpyclient.ui.components.ActionButtons
 import app.p3dr0.scrcpyclient.ui.components.DPad
 import app.p3dr0.scrcpyclient.ui.components.MaterialJoystick
 import app.p3dr0.scrcpyclient.ui.viewmodel.ConnectionViewModel
+import app.p3dr0.scrcpyclient.util.AppJson
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.math.roundToInt
@@ -52,7 +53,7 @@ fun GamepadCustomizationScreen(
     val settings by viewModel.settings.collectAsState()
     var currentLayout by remember(settings?.gamepadLayoutJson) {
         val json = settings?.gamepadLayoutJson
-        mutableStateOf(if (json != null) Json.decodeFromString<GamepadLayout>(json) else GamepadLayout.DEFAULT)
+        mutableStateOf(if (json != null) AppJson.decodeFromString<GamepadLayout>(json) else GamepadLayout.DEFAULT)
     }
 
     var isEditingLandscape by remember { mutableStateOf(true) }
@@ -95,7 +96,7 @@ fun GamepadCustomizationScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = {
-                    val json = Json.encodeToString(currentLayout)
+                    val json = AppJson.encodeToString(currentLayout)
                     viewModel.updateGamepadLayout(json)
                     onBack()
                 },

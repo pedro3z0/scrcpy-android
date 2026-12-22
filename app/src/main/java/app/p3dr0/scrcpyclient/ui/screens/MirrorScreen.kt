@@ -72,6 +72,7 @@ import java.util.*
 import androidx.compose.ui.geometry.Offset
 import kotlinx.serialization.json.Json
 import app.p3dr0.scrcpyclient.decoder.ScreenDimensions
+import app.p3dr0.scrcpyclient.util.AppJson
 import app.p3dr0.scrcpyclient.data.model.GamepadLayout
 
 /**
@@ -516,7 +517,7 @@ fun MirrorScreen(
                             val json = settings?.gamepadLayoutJson
                             if (json != null && json.isNotBlank()) {
                                 try {
-                                    Json.decodeFromString<GamepadLayout>(json)
+                                    AppJson.decodeFromString<GamepadLayout>(json)
                                 } catch (_: Exception) {
                                     GamepadLayout.DEFAULT
                                 }

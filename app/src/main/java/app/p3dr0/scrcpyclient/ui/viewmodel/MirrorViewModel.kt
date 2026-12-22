@@ -42,6 +42,7 @@ import app.p3dr0.scrcpyclient.network.SocketManager
 import app.p3dr0.scrcpyclient.adb.AdbController
 import app.p3dr0.scrcpyclient.data.repository.SettingsRepository
 import app.p3dr0.scrcpyclient.recorder.ScreenRecorder
+import app.p3dr0.scrcpyclient.util.AppJson
 import app.p3dr0.scrcpyclient.util.DebugLog
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -113,7 +114,7 @@ class MirrorViewModel @Inject constructor(
     )
 
     val savedMacros = settings.map { it?.macrosJson?.let { json -> 
-        try { Json.decodeFromString<List<Macro>>(json) } catch(e: Exception) { emptyList() }
+        try { AppJson.decodeFromString<List<Macro>>(json) } catch(e: Exception) { emptyList() }
     } ?: emptyList() }.map { macros ->
         if (macros.isEmpty()) listOf(samplePasteMacro) else macros
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), listOf(samplePasteMacro))
@@ -1146,7 +1147,7 @@ class MirrorViewModel @Inject constructor(
             val current = settings.value ?: return@launch
             val macros = savedMacros.value.toMutableList()
             macros.add(macro)
-            val json = Json.encodeToString(macros)
+            val json = AppJson.encodeToString(macros)
             settingsRepository.updateSettings(current.copy(macrosJson = json))
         }
     }
@@ -1168,7 +1169,7 @@ class MirrorViewModel @Inject constructor(
             } else {
                 macros.add(newMacro)
             }
-            val json = Json.encodeToString(macros)
+            val json = AppJson.encodeToString(macros)
             settingsRepository.updateSettings(current.copy(macrosJson = json))
         }
     }
@@ -1184,7 +1185,7 @@ class MirrorViewModel @Inject constructor(
             val current = settings.value ?: return@launch
             val macros = savedMacros.value.toMutableList()
             macros.remove(macro)
-            val json = Json.encodeToString(macros)
+            val json = AppJson.encodeToString(macros)
             settingsRepository.updateSettings(current.copy(macrosJson = json))
         }
     }
@@ -1192,7 +1193,7 @@ class MirrorViewModel @Inject constructor(
     fun importMacros(json: String) {
         viewModelScope.launch {
             try {
-                val imported = Json.decodeFromString<List<Macro>>(json)
+                val imported = AppJson.decodeFromString<List<Macro>>(json)
                 val current = settings.value ?: return@launch
                 val macros = savedMacros.value.toMutableList()
                 
@@ -1202,7 +1203,7 @@ class MirrorViewModel @Inject constructor(
                     macros.add(macro)
                 }
                 
-                val newJson = Json.encodeToString(macros)
+                val newJson = AppJson.encodeToString(macros)
                 settingsRepository.updateSettings(current.copy(macrosJson = newJson))
             } catch (e: Exception) {
                 DebugLog.e(TAG, "Failed to import macros", e)
@@ -1211,7 +1212,7 @@ class MirrorViewModel @Inject constructor(
     }
 
     fun exportMacros(onResult: (String) -> Unit) {
-        val json = Json.encodeToString(savedMacros.value)
+        val json = AppJson.encodeToString(savedMacros.value)
         onResult(json)
     }
 
