@@ -374,6 +374,8 @@
     <string name="metrics_overlay_title">Show Performance Metrics</string>
     <string name="metrics_overlay_hint">Overlay with FPS, latency and bitrate</string>
     <string name="metrics_refresh_value">Metrics Refresh Rate: %1$d ms</string>
+    <string name="reset_settings">Reset settings</string>
+    <string name="reset_settings_confirm">Restore all settings to their defaults? This cannot be undone.</string>
 
     <!-- Floating controls -->
     <string name="drag_handle">Drag Handle</string>
