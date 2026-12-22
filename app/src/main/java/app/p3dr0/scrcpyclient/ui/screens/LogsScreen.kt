@@ -1,6 +1,5 @@
 package app.p3dr0.scrcpyclient.ui.screens
 
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -10,7 +9,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,6 +16,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.p3dr0.scrcpyclient.util.DebugLog
 import app.p3dr0.scrcpyclient.util.LogEntry
 import app.p3dr0.scrcpyclient.util.LogLevel
@@ -40,23 +42,53 @@ fun LogsScreen() {
     val entries by DebugLog.entries.collectAsStateWithLifecycle()
     var filterLevel by remember { mutableStateOf<LogLevel?>(null) }
     var showFilterMenu by remember { mutableStateOf(false) }
+    var showClearDialog by remember { mutableStateOf(false) }
+    var showSearch by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var autoScroll by remember { mutableStateOf(true) }
     val listState = rememberLazyListState()
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    
-    val filtered = remember(entries, filterLevel) {
-        if (filterLevel == null) entries
-        else entries.filter { it.level.priority >= filterLevel!!.priority }
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+
+    val filtered = remember(entries, filterLevel, searchQuery) {
+        val level = filterLevel
+        entries.filter { entry ->
+            (level == null || entry.level.priority >= level.priority) &&
+                (searchQuery.isBlank() ||
+                    entry.message.contains(searchQuery, ignoreCase = true) ||
+                    entry.tag.contains(searchQuery, ignoreCase = true))
+        }
     }
 
-    LaunchedEffect(filtered.size) {
-        if (filtered.isNotEmpty()) {
+    // Follow new entries only while the user is at the bottom of the list.
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress to listState.canScrollForward }
+            .collect { (scrolling, canScrollForward) ->
+                if (scrolling) autoScroll = !canScrollForward
+            }
+    }
+    LaunchedEffect(filtered.size, autoScroll) {
+        if (autoScroll && filtered.isNotEmpty()) {
             listState.animateScrollToItem(filtered.size - 1)
         }
     }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        floatingActionButton = {
+            if (!autoScroll && filtered.isNotEmpty()) {
+                SmallFloatingActionButton(
+                    onClick = {
+                        autoScroll = true
+                        scope.launch { listState.animateScrollToItem(filtered.size - 1) }
+                    }
+                ) {
+                    Icon(Icons.Default.ArrowDownward, contentDescription = "Scroll to latest")
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 title = { 
@@ -64,6 +96,12 @@ fun LogsScreen() {
                     Text("Logs$levelSuffix") 
                 },
                 actions = {
+                    IconButton(onClick = { showSearch = !showSearch; if (!showSearch) searchQuery = "" }) {
+                        Icon(
+                            if (showSearch) Icons.Default.Close else Icons.Default.Search,
+                            contentDescription = if (showSearch) "Close search" else "Search logs"
+                        )
+                    }
                     Box {
                         IconButton(onClick = { showFilterMenu = true }) {
                             Icon(Icons.Default.FilterList, contentDescription = "Filter")
@@ -89,11 +127,12 @@ fun LogsScreen() {
                     IconButton(onClick = {
                         scope.launch {
                             clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("scrcpy-logs", DebugLog.exportAll())))
+                            Toast.makeText(context, "Logs copied", Toast.LENGTH_SHORT).show()
                         }
                     }) {
                         Icon(Icons.Default.ContentCopy, contentDescription = "Copy All")
                     }
-                    IconButton(onClick = { DebugLog.clear() }) {
+                    IconButton(onClick = { showClearDialog = true }) {
                         Icon(Icons.Default.Delete, contentDescription = "Clear", tint = MaterialTheme.colorScheme.error)
                     }
                 },
@@ -102,6 +141,19 @@ fun LogsScreen() {
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (showSearch) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Search tag or message") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
+
             filterLevel?.let {
                 Text(
                     text = "Showing: ${it.name}+",
@@ -115,7 +167,19 @@ fun LogsScreen() {
 
             if (filtered.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("No log entries yet", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            "No log entries",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (searchQuery.isNotBlank() || filterLevel != null) {
+                            Spacer(Modifier.height(8.dp))
+                            TextButton(onClick = { searchQuery = ""; filterLevel = null }) {
+                                Text("Reset filters")
+                            }
+                        }
+                    }
                 }
             } else {
                 LazyColumn(
@@ -127,14 +191,13 @@ fun LogsScreen() {
                         count = filtered.size,
                         key = { index -> "${filtered[index].timestamp}_$index" }
                     ) { index ->
-                        val context = LocalContext.current
-                        val haptic = LocalHapticFeedback.current
+                        val entry = filtered[index]
                         LogEntryRow(
-                            entry = filtered[index],
+                            entry = entry,
                             onLongClick = {
                                 val logText = buildString {
-                                    append("${filtered[index].tag}: ${filtered[index].message}")
-                                    filtered[index].throwable?.let { t ->
+                                    append("${entry.tag}: ${entry.message}")
+                                    entry.throwable?.let { t ->
                                         append("\n  ${t::class.simpleName}: ${t.message}")
                                     }
                                 }
@@ -149,6 +212,26 @@ fun LogsScreen() {
                 }
             }
         }
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            icon = { Icon(Icons.Default.Delete, contentDescription = null) },
+            title = { Text("Clear all logs?") },
+            text = { Text("All log entries will be removed. This cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    DebugLog.clear()
+                    showClearDialog = false
+                }) {
+                    Text("Clear", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) { Text("Cancel") }
+            }
+        )
     }
 }
 
@@ -217,4 +300,3 @@ private fun colorForLevel(level: LogLevel): Color {
         LogLevel.ERROR -> Color(0xFFE57373)
     }
 }
-

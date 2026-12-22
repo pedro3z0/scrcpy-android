@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -684,7 +685,13 @@ fun ConnectionScreen(
             onPair = { pairHost, actualPort, code ->
                 viewModel.pairDevice(pairHost, actualPort, code)
             },
-            onDismiss = { showPairingDialog = false }
+            onDismiss = { showPairingDialog = false },
+            onConnect = { pairHost, connectPort ->
+                showPairingDialog = false
+                host = pairHost
+                port = connectPort.toString()
+                connectTo(pairHost, connectPort)
+            }
         )
     }
 
@@ -992,7 +999,8 @@ fun WirelessPairingWizard(
     initialPort: Int,
     pairingState: app.p3dr0.scrcpyclient.adb.WirelessPairingState,
     onPair: (host: String, port: Int, code: String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onConnect: (host: String, port: Int) -> Unit = { _, _ -> }
 ) {
     var step by remember { mutableIntStateOf(1) }
     var code by remember { mutableStateOf("") }
@@ -1111,19 +1119,29 @@ fun WirelessPairingWizard(
                         }
                         OutlinedTextField(
                             value = code,
-                            onValueChange = { if (it.length <= 6) code = it },
-                            label = { Text("6-Digit Pairing Code") },
-                            placeholder = { Text("123456") },
+                            onValueChange = { code = it.filter(Char::isDigit).take(6) },
+                            label = { Text(stringResource(R.string.pairing_code_label)) },
+                            placeholder = { Text(stringResource(R.string.pairing_code_placeholder)) },
+                            isError = code.isNotEmpty() && code.length != 6,
+                            supportingText = if (code.isNotEmpty() && code.length != 6) {
+                                { Text("The pairing code has exactly 6 digits") }
+                            } else null,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp)
                         )
+                        val portValue = port.toIntOrNull()
+                        val portValid = portValue != null && portValue in 1..65535
                         OutlinedTextField(
                             value = port,
-                            onValueChange = { port = it },
-                            label = { Text("Pairing Port") },
+                            onValueChange = { port = it.filter(Char::isDigit).take(5) },
+                            label = { Text(stringResource(R.string.pairing_port_label)) },
                             placeholder = { Text("e.g. 37483") },
+                            isError = port.isNotEmpty() && !portValid,
+                            supportingText = if (port.isNotEmpty() && !portValid) {
+                                { Text("Enter a port between 1 and 65535") }
+                            } else null,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
@@ -1178,7 +1196,7 @@ fun WirelessPairingWizard(
                                         modifier = Modifier.size(48.dp)
                                     )
                                     Text("Pairing Failed", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
-                                    Text(pairingState.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                                    Text(pairingState.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                                 }
                             }
                             else -> {
@@ -1211,19 +1229,33 @@ fun WirelessPairingWizard(
                     }
                     Button(
                         onClick = {
-                            step = 3
-                            onPair(hostInput, port.toIntOrNull() ?: 0, code)
+                            val portValue = port.toIntOrNull()
+                            if (portValue != null) {
+                                step = 3
+                                onPair(hostInput, portValue, code)
+                            }
                         },
-                        enabled = code.length == 6 && port.isNotEmpty() && hostInput.isNotEmpty(),
+                        enabled = code.length == 6 &&
+                            port.toIntOrNull()?.let { it in 1..65535 } == true &&
+                            hostInput.isNotBlank(),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Pair")
+                        Text(stringResource(R.string.pair))
                         Spacer(Modifier.width(4.dp))
                         Icon(Icons.Default.Cast, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
                 } else if (step == 3) {
                     if (pairingState is app.p3dr0.scrcpyclient.adb.WirelessPairingState.PairingSuccess) {
-                        Button(
+                        if (pairingState.connectPort > 0) {
+                            Button(
+                                onClick = { onConnect(hostInput, pairingState.connectPort) },
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(stringResource(R.string.connect))
+                            }
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        TextButton(
                             onClick = onDismiss,
                             shape = RoundedCornerShape(12.dp)
                         ) {
