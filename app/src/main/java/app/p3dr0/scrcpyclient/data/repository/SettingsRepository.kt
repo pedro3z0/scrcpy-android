@@ -42,6 +42,8 @@ data class UserSettings(
     val cameraId: String? = null,
     val virtualDisplay: String? = null,
     val useDynamicColor: Boolean = true,
+    /** "system", "light" or "dark". */
+    val themeMode: String = "system",
     val customOptions: String = "",
     val showMetrics: Boolean = false,
     val metricsOpacity: Int = 60,
@@ -90,6 +92,7 @@ class SettingsRepository @Inject constructor(
         val CAMERA_ID = stringPreferencesKey("camera_id")
         val VIRTUAL_DISPLAY = stringPreferencesKey("virtual_display")
         val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
         val CUSTOM_OPTIONS = stringPreferencesKey("custom_options")
         val SHOW_METRICS = booleanPreferencesKey("show_metrics")
         val METRICS_OPACITY = intPreferencesKey("metrics_opacity")
@@ -143,6 +146,7 @@ class SettingsRepository @Inject constructor(
                 cameraId = preferences[Keys.CAMERA_ID],
                 virtualDisplay = preferences[Keys.VIRTUAL_DISPLAY],
                 useDynamicColor = preferences[Keys.USE_DYNAMIC_COLOR] ?: true,
+                themeMode = preferences[Keys.THEME_MODE]?.takeIf { it in setOf("system", "light", "dark") } ?: "system",
                 customOptions = preferences[Keys.CUSTOM_OPTIONS] ?: "",
                 showMetrics = preferences[Keys.SHOW_METRICS] ?: false,
                 metricsOpacity = (preferences[Keys.METRICS_OPACITY] ?: 60).coerceIn(0, 100),
@@ -233,6 +237,7 @@ class SettingsRepository @Inject constructor(
             settings.cameraId?.let { preferences[Keys.CAMERA_ID] = it } ?: preferences.remove(Keys.CAMERA_ID)
             settings.virtualDisplay?.let { preferences[Keys.VIRTUAL_DISPLAY] = it } ?: preferences.remove(Keys.VIRTUAL_DISPLAY)
             preferences[Keys.USE_DYNAMIC_COLOR] = settings.useDynamicColor
+            preferences[Keys.THEME_MODE] = settings.themeMode
             preferences[Keys.CUSTOM_OPTIONS] = settings.customOptions
             preferences[Keys.SHOW_METRICS] = settings.showMetrics
             preferences[Keys.METRICS_OPACITY] = settings.metricsOpacity

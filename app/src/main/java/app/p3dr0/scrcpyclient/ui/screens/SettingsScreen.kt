@@ -408,6 +408,25 @@ fun SettingsScreen(
                         onCheckedChange = { viewModel.updateSettings(settings.copy(useDynamicColor = it)) }
                     )
                 }
+
+                Spacer(Modifier.height(12.dp))
+
+                // Theme mode (system / light / dark)
+                Text(stringResource(R.string.theme_mode), style = MaterialTheme.typography.bodyLarge)
+                SettingsHint(stringResource(R.string.theme_mode_hint))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        "system" to R.string.theme_system,
+                        "light" to R.string.theme_light,
+                        "dark" to R.string.theme_dark
+                    ).forEach { (value, labelRes) ->
+                        FilterChip(
+                            selected = settings.themeMode == value,
+                            onClick = { viewModel.updateSettings(settings.copy(themeMode = value)) },
+                            label = { Text(stringResource(labelRes)) }
+                        )
+                    }
+                }
                 
                 Row(
                     modifier = Modifier.fillMaxWidth(),

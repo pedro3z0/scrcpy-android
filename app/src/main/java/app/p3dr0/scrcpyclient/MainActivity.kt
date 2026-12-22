@@ -52,8 +52,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
             val useDynamicColor = settings?.useDynamicColor ?: true
-            
-            ScrcpyTheme(dynamicColor = useDynamicColor) {
+            val darkTheme = when (settings?.themeMode) {
+                "light" -> false
+                "dark" -> true
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+
+            ScrcpyTheme(dynamicColor = useDynamicColor, darkTheme = darkTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

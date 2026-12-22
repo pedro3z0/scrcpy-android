@@ -109,6 +109,11 @@
     <string name="display_settings">Display &amp; Input</string>
     <string name="use_dynamic_color">Use Dynamic Color (Monet)</string>
     <string name="use_dynamic_color_hint">Match app colors with system wallpaper (Android 12+)</string>
+    <string name="theme_mode">Theme</string>
+    <string name="theme_mode_hint">Choose light, dark, or follow the system</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
     <string name="show_touches">Show Touches</string>
     <string name="show_touches_hint">Display physical interactions on the mirrored screen</string>
     <string name="stay_awake">Stay Awake</string>
