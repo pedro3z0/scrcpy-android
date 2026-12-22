@@ -477,7 +477,7 @@ fun ActionEditorDialog(
                         onValueChange = {},
                         label = { Text("Select Type") },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showTypeDropdown) },
-                        modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                        modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                     )
                     ExposedDropdownMenu(
                         expanded = showTypeDropdown,
@@ -600,7 +600,7 @@ fun ActionEditorDialog(
                                 onValueChange = {},
                                 label = { Text("Common Keys") },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showKeyDropdown) },
-                                modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                             )
                             ExposedDropdownMenu(
                                 expanded = showKeyDropdown,
@@ -669,7 +669,7 @@ fun ActionEditorDialog(
                                 onValueChange = {},
                                 label = { Text("System Action Type") },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showSysDropdown) },
-                                modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                             )
                             ExposedDropdownMenu(
                                 expanded = showSysDropdown,

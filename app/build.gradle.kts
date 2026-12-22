@@ -8,12 +8,13 @@
 
 android {
     namespace = "app.p3dr0.scrcpyclient"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "app.p3dr0.scrcpyclient"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
 
@@ -50,6 +51,9 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            // Duplicated by the BouncyCastle 1.87 modules.
+            excludes += "META-INF/LICENSE.md"
+            excludes += "META-INF/NOTICE.md"
             excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
         }
         jniLibs {

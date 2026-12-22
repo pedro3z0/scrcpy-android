@@ -31,3 +31,6 @@ app/src/main/assets/scrcpy-server.jar
 # Captures and testing outputs
 captures/
 .externalNativeBuild/
+
+# Release outputs
+app/release/
