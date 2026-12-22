@@ -27,10 +27,12 @@ object Routes {
     const val CONTROL_CUSTOMIZATION = "control_customization"
     const val MACRO_EDIT = "macro_edit/{macroName}"
     
+    // Path segments must be URI-encoded: macro names are user-provided and may
+    // contain '/', '%', spaces, etc., which would otherwise corrupt the route.
     fun mirror(host: String, port: Int, enableAudio: Boolean, enableControl: Boolean) = 
-        "mirror/$host/$port/$enableAudio/$enableControl"
+        "mirror/${android.net.Uri.encode(host)}/$port/$enableAudio/$enableControl"
 
-    fun macroEdit(macroName: String) = "macro_edit/$macroName"
+    fun macroEdit(macroName: String) = "macro_edit/${android.net.Uri.encode(macroName)}"
 }
 
 /**
