@@ -1,5 +1,6 @@
 package app.p3dr0.scrcpyclient.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -36,7 +37,7 @@ import app.p3dr0.scrcpyclient.util.LogLevel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogsScreen() {
-    val entries by DebugLog.entries.collectAsState()
+    val entries by DebugLog.entries.collectAsStateWithLifecycle()
     var filterLevel by remember { mutableStateOf<LogLevel?>(null) }
     var showFilterMenu by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()

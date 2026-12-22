@@ -9,7 +9,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.animation.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -52,8 +52,8 @@ fun MainScreen(
     viewModel: ConnectionViewModel = hiltViewModel()
 ) {
     val navController = rememberNavController()
-    val isConnecting by viewModel.isConnecting.collectAsState()
-    val adbState by viewModel.adbState.collectAsState()
+    val isConnecting by viewModel.isConnecting.collectAsStateWithLifecycle()
+    val adbState by viewModel.adbState.collectAsStateWithLifecycle()
     
     // UI is considered "busy" during certain ADB states
     val isBusy = isConnecting || (
@@ -64,10 +64,10 @@ fun MainScreen(
     )
 
     val navItems = listOf(
-        Pair(MainRoutes.CONNECT, Icons.Default.Cast to "Connect"),
-        Pair(MainRoutes.SETTINGS, Icons.Default.Settings to "Settings"),
-        Pair(MainRoutes.LOGS, Icons.Default.BugReport to "Logs"),
-        Pair(MainRoutes.ABOUT, Icons.Default.Info to "About")
+        Triple(MainRoutes.CONNECT, Icons.Default.Cast, R.string.nav_connect),
+        Triple(MainRoutes.SETTINGS, Icons.Default.Settings, R.string.nav_settings),
+        Triple(MainRoutes.LOGS, Icons.Default.BugReport, R.string.nav_logs),
+        Triple(MainRoutes.ABOUT, Icons.Default.Info, R.string.nav_about)
     )
 
     Scaffold(
@@ -81,11 +81,12 @@ fun MainScreen(
                     val navBackStackEntry by navController.currentBackStackEntryAsState()
                     val currentDestination = navBackStackEntry?.destination
 
-                    navItems.forEach { (route, iconAndLabel) ->
-                        val (icon, label) = iconAndLabel
+                    navItems.forEach { (route, icon, labelRes) ->
                         NavigationBarItem(
-                            icon = { Icon(icon, contentDescription = label) },
-                            label = { Text(label) },
+                            // The label already provides the semantics: a
+                            // content description on the icon would duplicate it.
+                            icon = { Icon(icon, contentDescription = null) },
+                            label = { Text(stringResource(labelRes)) },
                             selected = currentDestination?.hierarchy?.any { it.route == route } == true,
                             enabled = !isBusy,
                             onClick = {

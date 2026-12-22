@@ -10,8 +10,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.p3dr0.scrcpyclient.R
 import app.p3dr0.scrcpyclient.data.model.Macro
 import app.p3dr0.scrcpyclient.ui.viewmodel.MirrorViewModel
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -40,10 +44,16 @@ fun MacroManagementScreen(
     onNavigateToEditMacro: (String) -> Unit,
     viewModel: MirrorViewModel = hiltViewModel()
 ) {
-    val savedMacros by viewModel.savedMacros.collectAsState()
+    val savedMacros by viewModel.savedMacros.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    var macroToDelete by remember { mutableStateOf<Macro?>(null) }
+
+    val importFailedMessage = stringResource(R.string.macro_import_failed)
+    val importedMessage = stringResource(R.string.macro_imported)
+    val deletedMessage = stringResource(R.string.macro_deleted)
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -61,9 +71,17 @@ fun MacroManagementScreen(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         uri?.let {
-            context.contentResolver.openInputStream(it)?.use { stream ->
-                val json = stream.bufferedReader().readText()
-                viewModel.importMacros(json)
+            try {
+                context.contentResolver.openInputStream(it)?.use { stream ->
+                    val json = stream.bufferedReader().readText()
+                    viewModel.importMacros(json) { success ->
+                        scope.launch {
+                            snackbarHostState.showSnackbar(if (success) importedMessage else importFailedMessage)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                scope.launch { snackbarHostState.showSnackbar(importFailedMessage) }
             }
         }
     }
@@ -72,59 +90,113 @@ fun MacroManagementScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Macro Management") },
+                title = { Text(stringResource(R.string.macro_management_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     IconButton(onClick = { importLauncher.launch(arrayOf("application/json")) }) {
-                        Icon(Icons.Default.UploadFile, contentDescription = "Import")
+                        Icon(Icons.Default.UploadFile, contentDescription = stringResource(R.string.macro_import))
                     }
                     IconButton(onClick = { exportLauncher.launch("macros_backup.json") }) {
-                        Icon(Icons.Default.FileDownload, contentDescription = "Export")
+                        Icon(Icons.Default.FileDownload, contentDescription = stringResource(R.string.macro_export))
                     }
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0)
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            ExtendedFloatingActionButton(
                 onClick = { onNavigateToEditMacro("_new_") },
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.macro_create)) },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Create Macro")
-            }
+            )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         if (savedMacros.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("No macros saved yet", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    Icons.Default.Bolt,
+                    contentDescription = null,
+                    modifier = Modifier.size(56.dp),
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.no_macros_saved),
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "Record actions while mirroring, or build one by hand.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(24.dp))
+                Button(onClick = { onNavigateToEditMacro("_new_") }) {
+                    Icon(Icons.Default.Add, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.macro_create))
+                }
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(savedMacros) { macro ->
+                items(savedMacros, key = { it.name }) { macro ->
                     MacroItem(
                         macro = macro,
-                        onRun = { 
+                        onRun = {
                             viewModel.runMacro(macro)
                             scope.launch {
                                 snackbarHostState.showSnackbar("Running macro: ${macro.name}")
                             }
                         },
                         onEdit = { onNavigateToEditMacro(macro.name) },
-                        onDelete = { viewModel.deleteMacro(macro) }
+                        onDelete = { macroToDelete = macro }
                     )
                 }
             }
         }
+    }
+
+    macroToDelete?.let { macro ->
+        AlertDialog(
+            onDismissRequest = { macroToDelete = null },
+            icon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+            title = { Text(stringResource(R.string.macro_delete_title)) },
+            text = { Text(stringResource(R.string.macro_delete_message, macro.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteMacro(macro)
+                    macroToDelete = null
+                    scope.launch { snackbarHostState.showSnackbar(deletedMessage) }
+                }) {
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { macroToDelete = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
     }
 }
 
@@ -176,9 +248,9 @@ fun MacroItem(
                     if (uniqueActions.size > 5) {
                         Text("+${uniqueActions.size - 5}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
                     }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "${macro.actions.size} actions",
+                        text = stringResource(R.string.macro_actions_count, macro.actions.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -186,16 +258,15 @@ fun MacroItem(
             }
             Row {
                 IconButton(onClick = onRun) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = "Run", tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.macro_run), tint = MaterialTheme.colorScheme.primary)
                 }
                 IconButton(onClick = onEdit) {
                     Icon(Icons.Default.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.secondary)
                 }
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.macro_delete), tint = MaterialTheme.colorScheme.error)
                 }
             }
         }
     }
 }
-

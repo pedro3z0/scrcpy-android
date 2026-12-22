@@ -98,12 +98,13 @@ fun ScrcpyTheme(
         }
     }
 
+    val baseTypography = Typography()
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = MaterialTheme.typography.copy(
-            displaySmall = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
-            headlineMedium = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-            titleMedium = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+        typography = baseTypography.copy(
+            displaySmall = baseTypography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
+            headlineMedium = baseTypography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+            titleMedium = baseTypography.titleMedium.copy(fontWeight = FontWeight.Bold)
         )
     ) {
         Surface(color = colorScheme.background) {

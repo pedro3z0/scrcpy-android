@@ -1,4 +1,4 @@
-﻿package app.p3dr0.scrcpyclient
+package app.p3dr0.scrcpyclient
 
 import android.content.Context
 import android.os.Bundle
@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import app.p3dr0.scrcpyclient.data.repository.SettingsRepository
 import app.p3dr0.scrcpyclient.ui.navigation.ScrcpyNavHost
@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         
         setContent {
-            val settings by settingsRepository.settings.collectAsState(initial = null)
+            val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
             val useDynamicColor = settings?.useDynamicColor ?: true
             
             ScrcpyTheme(dynamicColor = useDynamicColor) {

@@ -1,5 +1,7 @@
 package app.p3dr0.scrcpyclient.ui.screens
 
+import androidx.activity.compose.BackHandler
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,32 +46,54 @@ fun MacroEditorScreen(
     onBack: () -> Unit,
     viewModel: MirrorViewModel = hiltViewModel()
 ) {
-    val savedMacros by viewModel.savedMacros.collectAsState()
+    val savedMacros by viewModel.savedMacros.collectAsStateWithLifecycle()
     var isInitialized by remember { mutableStateOf(false) }
+    var macroNotFound by remember { mutableStateOf(false) }
     var currentName by remember { mutableStateOf("") }
+    var originalName by remember { mutableStateOf("") }
     val actions = remember { mutableStateListOf<MacroAction>() }
+    val originalActions = remember { mutableStateListOf<MacroAction>() }
 
     // Dialog state
     var showActionDialog by remember { mutableStateOf(false) }
     var editingActionIndex by remember { mutableStateOf<Int?>(null) }
     var actionToEdit by remember { mutableStateOf<MacroAction?>(null) }
+    var actionToDelete by remember { mutableStateOf<Int?>(null) }
+    var showDiscardDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(savedMacros) {
         if (!isInitialized) {
             if (macroName == "_new_") {
                 currentName = "New Macro"
+                originalName = "New Macro"
                 isInitialized = true
             } else {
                 val macro = savedMacros.find { it.name == macroName }
                 if (macro != null) {
                     currentName = macro.name
+                    originalName = macro.name
                     actions.clear()
                     actions.addAll(macro.actions)
+                    originalActions.clear()
+                    originalActions.addAll(macro.actions)
                     isInitialized = true
+                } else {
+                    // Saved macros are a StateFlow that starts with a sample:
+                    // wait briefly before declaring the macro missing.
+                    kotlinx.coroutines.delay(500)
+                    if (savedMacros.none { it.name == macroName }) {
+                        macroNotFound = true
+                        isInitialized = true
+                    }
                 }
             }
         }
     }
+
+    val isDirty = isInitialized && !macroNotFound &&
+        (currentName != originalName || actions.toList() != originalActions.toList())
+
+    BackHandler(enabled = isDirty) { showDiscardDialog = true }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -77,7 +101,7 @@ fun MacroEditorScreen(
             TopAppBar(
                 title = { Text(if (macroName == "_new_") "New Macro" else "Edit Macro") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = { if (isDirty) showDiscardDialog = true else onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -108,6 +132,32 @@ fun MacroEditorScreen(
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
+            }
+        } else if (macroNotFound) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    Icons.Default.SearchOff,
+                    contentDescription = null,
+                    modifier = Modifier.size(56.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(16.dp))
+                Text("Macro not found", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "It may have been deleted or renamed.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(24.dp))
+                Button(onClick = onBack) { Text("Back") }
             }
         } else {
             LazyColumn(
@@ -171,7 +221,7 @@ fun MacroEditorScreen(
                                 showActionDialog = true
                             },
                             onDelete = {
-                                actions.removeAt(index)
+                                actionToDelete = index
                             },
                             onMoveUp = {
                                 if (index > 0) {
@@ -230,6 +280,46 @@ fun MacroEditorScreen(
                 showActionDialog = false
                 editingActionIndex = null
                 actionToEdit = null
+            }
+        )
+    }
+
+    actionToDelete?.let { index ->
+        AlertDialog(
+            onDismissRequest = { actionToDelete = null },
+            icon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+            title = { Text("Delete action?") },
+            text = { Text("This action will be removed from the macro.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (index in actions.indices) actions.removeAt(index)
+                    actionToDelete = null
+                }) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { actionToDelete = null }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showDiscardDialog) {
+        AlertDialog(
+            onDismissRequest = { showDiscardDialog = false },
+            icon = { Icon(Icons.Default.Warning, contentDescription = null) },
+            title = { Text("Discard changes?") },
+            text = { Text("Your edits to this macro will be lost.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDiscardDialog = false
+                    onBack()
+                }) {
+                    Text("Discard", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDiscardDialog = false }) { Text("Keep editing") }
             }
         )
     }
@@ -651,6 +741,7 @@ fun ActionEditorDialog(
                             value = packageName,
                             onValueChange = { packageName = it },
                             label = { Text("Android Package Name") },
+
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )

@@ -58,7 +58,9 @@ fun FloatingControls(
     onExportMacros: () -> Unit = {},
     onScreenshot: () -> Unit = {},
     onPullFolder: () -> Unit = {},
+    onMacrosOpen: () -> Unit = {},
     isMouseCaptured: Boolean,
+    isKeyboardActive: Boolean = false,
     isPinned: Boolean = false,
     onPinToggle: () -> Unit = {},
     onDisconnect: () -> Unit,
@@ -223,12 +225,15 @@ fun FloatingControls(
                             val tint = when (id) {
                                 "disconnect" -> MaterialTheme.colorScheme.error
                                 "recording" -> if (isRecording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                                "keyboard" -> if (isKeyboardActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                "mouse" -> if (isMouseCaptured) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 else -> MaterialTheme.colorScheme.onSurface
                             }
                             PillButton(
                                 icon = if (id == "recording" && isRecording) Icons.Default.Stop else icon,
                                 onClick = { action(); onInteraction() },
-                                tint = tint
+                                tint = tint,
+                                label = controlLabel(id)
                             )
                         }
                     }
@@ -257,14 +262,26 @@ fun FloatingControls(
                             val tint = when (id) {
                                 "disconnect" -> MaterialTheme.colorScheme.error
                                 "recording" -> if (isRecording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                                "keyboard" -> if (isKeyboardActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                "mouse" -> if (isMouseCaptured) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 else -> MaterialTheme.colorScheme.onSurface
                             }
                             PillButton(
                                 icon = if (id == "recording" && isRecording) Icons.Default.Stop else icon,
                                 onClick = { action(); onInteraction() },
-                                tint = tint
+                                tint = tint,
+                                label = controlLabel(id)
                             )
                         }
+
+                        Box(modifier = Modifier.width(1.dp).height(24.dp).background(Color.Gray.copy(alpha = 0.3f)))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        PillButton(
+                            icon = Icons.Default.Bolt,
+                            onClick = { onMacrosOpen(); onInteraction() },
+                            tint = MaterialTheme.colorScheme.primary,
+                            label = stringResource(R.string.saved_macros)
+                        )
                     }
                 }
             }
@@ -273,10 +290,15 @@ fun FloatingControls(
 }
 
 @Composable
-private fun PillButton(icon: ImageVector, onClick: () -> Unit, tint: Color = MaterialTheme.colorScheme.onSurface) {
+private fun PillButton(
+    icon: ImageVector,
+    onClick: () -> Unit,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    label: String? = null
+) {
     Box(
         modifier = Modifier
-            .size(36.dp)
+            .size(40.dp)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f), CircleShape)
             .clickable(onClick = onClick),
@@ -284,10 +306,32 @@ private fun PillButton(icon: ImageVector, onClick: () -> Unit, tint: Color = Mat
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = null,
+            contentDescription = label,
             tint = tint,
             modifier = Modifier.size(20.dp)
         )
     }
+}
+
+/** Localized accessibility label for a control id. */
+@Composable
+private fun controlLabel(id: String): String = when (id) {
+    "back" -> stringResource(R.string.control_back)
+    "home" -> stringResource(R.string.control_home)
+    "recents" -> stringResource(R.string.control_recents)
+    "power" -> stringResource(R.string.control_power)
+    "volume_up" -> stringResource(R.string.control_volume_up)
+    "volume_down" -> stringResource(R.string.control_volume_down)
+    "rotate" -> stringResource(R.string.control_rotate)
+    "keyboard" -> stringResource(R.string.control_keyboard)
+    "gamepad" -> stringResource(R.string.control_gamepad)
+    "screenshot" -> stringResource(R.string.control_screenshot)
+    "recording" -> stringResource(R.string.control_record)
+    "record_macro" -> stringResource(R.string.control_record_macro_start)
+    "test_macro" -> stringResource(R.string.control_test_macro)
+    "mouse" -> stringResource(R.string.control_mouse_capture)
+    "pull_folder" -> stringResource(R.string.control_pull_folder)
+    "disconnect" -> stringResource(R.string.control_disconnect)
+    else -> id
 }
 

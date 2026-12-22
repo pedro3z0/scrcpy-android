@@ -1,5 +1,6 @@
 package app.p3dr0.scrcpyclient.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.MotionEvent
@@ -8,7 +9,6 @@ import android.util.Rational
 import android.app.PictureInPictureParams
 import android.os.Build
 import android.app.Activity
-import android.os.Environment
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,9 +21,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.material3.*
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -37,6 +46,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
@@ -67,6 +77,7 @@ import app.p3dr0.scrcpyclient.ui.viewmodel.UiEvent
 import app.p3dr0.scrcpyclient.MainActivity
 import app.p3dr0.scrcpyclient.control.HidHealthStatus
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 import androidx.compose.ui.geometry.Offset
@@ -88,26 +99,28 @@ fun MirrorScreen(
     onDisconnect: () -> Unit,
     viewModel: MirrorViewModel = hiltViewModel()
 ) {
-    val connectionState by viewModel.connectionState.collectAsState()
-    val deviceName by viewModel.deviceName.collectAsState()
-    val dimensions by viewModel.dimensions.collectAsState()
-    val isRecording by viewModel.isRecording.collectAsState()
+    val connectionState by viewModel.connectionState.collectAsStateWithLifecycle()
+    val deviceName by viewModel.deviceName.collectAsStateWithLifecycle()
+    val dimensions by viewModel.dimensions.collectAsStateWithLifecycle()
+    val isRecording by viewModel.isRecording.collectAsStateWithLifecycle()
     
-    val settings by viewModel.settings.collectAsState(initial = null)
-    val videoFps by viewModel.videoFps.collectAsState()
-    val videoBitrate by viewModel.videoBitrate.collectAsState()
-    val isRecordingMacro by viewModel.isRecordingMacro.collectAsState()
-    val savedMacros by viewModel.savedMacros.collectAsState()
-    val videoLatency by viewModel.videoLatency.collectAsState()
-    val inputLatency by viewModel.inputLatency.collectAsState()
-    val hidHealth by viewModel.hidHealthStatus.collectAsState()
+    val settings by viewModel.settings.collectAsStateWithLifecycle(initialValue = null)
+    val videoFps by viewModel.videoFps.collectAsStateWithLifecycle()
+    val videoBitrate by viewModel.videoBitrate.collectAsStateWithLifecycle()
+    val isRecordingMacro by viewModel.isRecordingMacro.collectAsStateWithLifecycle()
+    val savedMacros by viewModel.savedMacros.collectAsStateWithLifecycle()
+    val videoLatency by viewModel.videoLatency.collectAsStateWithLifecycle()
+    val inputLatency by viewModel.inputLatency.collectAsStateWithLifecycle()
+    val hidHealth by viewModel.hidHealthStatus.collectAsStateWithLifecycle()
     
     val context = LocalContext.current
     val unnamedMacroLabel = stringResource(R.string.macro_unnamed)
     var isInPipMode by remember { mutableStateOf(false) }
     
-    // Metrics overlay position state
+    // Metrics overlay position state (clamped to the screen bounds)
     var metricsOffset by remember { mutableStateOf(Offset(16f, 16f)) }
+    var metricsSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    var containerSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     
     run {
         val activity = context as? Activity
@@ -144,13 +157,17 @@ fun MirrorScreen(
     
     var showVirtualGamepad by remember { mutableStateOf(false) }
     var showPullFolderDialog by remember { mutableStateOf(false) }
-    var remotePathToPull by remember { mutableStateOf("${Environment.getExternalStorageDirectory().path}/Download") }
+    // Remote (target device) path, not the local one.
+    var remotePathToPull by remember { mutableStateOf("/sdcard/Download") }
     
+    var showMacroSheet by remember { mutableStateOf(false) }
     var showMacroNamingDialog by remember { mutableStateOf(false) }
     var macroSaveName by remember { mutableStateOf("") }
     var onMacroNameEntered by remember { mutableStateOf<((String) -> Unit)?>(null) }
     
     var toastMessage by remember { mutableStateOf<String?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val uiScope = rememberCoroutineScope()
     
     // Auto-hide controls
     var showControls by remember { mutableStateOf(true) }
@@ -182,8 +199,9 @@ fun MirrorScreen(
             window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             WindowCompat.getInsetsController(window!!, compositionView).show(WindowInsetsCompat.Type.systemBars())
             
-            // Auto-navigate back on terminal states (only if it was an error, or if it disconnected after being connected)
-            if (connectionState is ConnectionState.Error || (hasConnected && connectionState is ConnectionState.Disconnected)) {
+            // Auto-navigate back only after a session ended. Errors stay on
+            // screen so the user can read them and retry.
+            if (hasConnected && connectionState is ConnectionState.Disconnected) {
                 onDisconnect()
             }
         }
@@ -197,6 +215,7 @@ fun MirrorScreen(
                     toastMessage = event.message
                 }
                 is UiEvent.ShowSnackbar -> {
+                    uiScope.launch { snackbarHostState.showSnackbar(event.message) }
                 }
                 is UiEvent.RequestMacroName -> {
                     val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
@@ -297,6 +316,7 @@ fun MirrorScreen(
                 shouldStartDragAndDrop = { true },
                 target = dndTarget
             )
+            .onSizeChanged { containerSize = it }
             .focusRequester(focusRequester)
             .focusable()
             .onKeyEvent { keyEvent: androidx.compose.ui.input.key.KeyEvent ->
@@ -342,6 +362,27 @@ fun MirrorScreen(
                             color = Color.White,
                             textAlign = TextAlign.Center
                         )
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedButton(
+                                onClick = onDisconnect,
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                            ) {
+                                Text(stringResource(R.string.back))
+                            }
+                            Button(
+                                onClick = {
+                                    viewModel.connect(
+                                        host = host,
+                                        port = port,
+                                        enableAudio = enableAudio,
+                                        enableControl = enableControl
+                                    )
+                                }
+                            ) {
+                                Text(stringResource(R.string.retry))
+                            }
+                        }
                     }
                 }
                 
@@ -636,16 +677,29 @@ fun MirrorScreen(
                     dimensions = dimensions,
                     opacity = (settings?.metricsOpacity ?: 60) / 100f,
                     modifier = Modifier
-                        .offset { IntOffset(metricsOffset.x.toInt(), metricsOffset.y.toInt()) }
-                        .pointerInput(Unit) {
+                        .onSizeChanged { metricsSize = it }
+                        .offset {
+                            val maxX = (containerSize.width - metricsSize.width).coerceAtLeast(0)
+                            val maxY = (containerSize.height - metricsSize.height).coerceAtLeast(0)
+                            IntOffset(
+                                metricsOffset.x.toInt().coerceIn(0, maxX),
+                                metricsOffset.y.toInt().coerceIn(0, maxY)
+                            )
+                        }
+                        .pointerInput(containerSize, metricsSize) {
                             detectDragGestures { change, dragAmount ->
                                 change.consume()
-                                metricsOffset += dragAmount
+                                val maxX = (containerSize.width - metricsSize.width).coerceAtLeast(0).toFloat()
+                                val maxY = (containerSize.height - metricsSize.height).coerceAtLeast(0).toFloat()
+                                metricsOffset = Offset(
+                                    (metricsOffset.x + dragAmount.x).coerceIn(0f, maxX),
+                                    (metricsOffset.y + dragAmount.y).coerceIn(0f, maxY)
+                                )
                             }
                         }
                         .padding(16.dp)
                         .statusBarsPadding()
-                        .align(Alignment.TopEnd)
+                        .align(Alignment.TopStart)
                         .zIndex(3f)
                 )
             }
@@ -661,7 +715,7 @@ fun MirrorScreen(
                     .statusBarsPadding()
                     .zIndex(4f)
             ) {
-                val macroActionCount by viewModel.macroActionCount.collectAsState()
+                val macroActionCount by viewModel.macroActionCount.collectAsStateWithLifecycle()
                 
                 Surface(
                     color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.9f),
@@ -722,8 +776,7 @@ fun MirrorScreen(
                         TextButton(
                             onClick = { viewModel.stopRecordingMacro() },
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                            modifier = Modifier.height(28.dp)
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
@@ -783,7 +836,9 @@ fun MirrorScreen(
                     onExportMacros = { exportLauncher.launch("macros_${System.currentTimeMillis()}.json") },
                     onScreenshot = viewModel::takeScreenshot,
                     onPullFolder = { showPullFolderDialog = true },
+                    onMacrosOpen = { showMacroSheet = true },
                     isMouseCaptured = isMouseCaptured,
+                    isKeyboardActive = showSoftwareKeyboard,
                     isPinned = isControlsPinned,
                     onPinToggle = { isControlsPinned = !isControlsPinned },
                     onDisconnect = { viewModel.disconnect(); onDisconnect() },
@@ -796,33 +851,126 @@ fun MirrorScreen(
 
 
 
+        // Macro sheet: run/delete saved macros, import/export and record new ones
+        if (showMacroSheet) {
+            ModalBottomSheet(onDismissRequest = { showMacroSheet = false }) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(stringResource(R.string.saved_macros), style = MaterialTheme.typography.titleLarge)
+                        Row {
+                            IconButton(onClick = {
+                                showMacroSheet = false
+                                importLauncher.launch(arrayOf("application/json", "text/plain"))
+                            }) {
+                                Icon(Icons.Default.UploadFile, contentDescription = stringResource(R.string.macro_import))
+                            }
+                            IconButton(onClick = {
+                                showMacroSheet = false
+                                exportLauncher.launch("macros_${System.currentTimeMillis()}.json")
+                            }) {
+                                Icon(Icons.Default.FileDownload, contentDescription = stringResource(R.string.macro_export))
+                            }
+                        }
+                    }
+
+                    if (savedMacros.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.no_macros_saved),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 16.dp)
+                        )
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            items(savedMacros) { macro ->
+                                ListItem(
+                                    headlineContent = { Text(macro.name) },
+                                    supportingContent = { Text(stringResource(R.string.macro_actions_count, macro.actions.size)) },
+                                    leadingContent = {
+                                        Icon(Icons.Default.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    },
+                                    trailingContent = {
+                                        Row {
+                                            IconButton(onClick = { viewModel.runMacro(macro) }) {
+                                                Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.macro_run))
+                                            }
+                                            IconButton(onClick = { viewModel.deleteMacro(macro) }) {
+                                                Icon(
+                                                    Icons.Default.Delete,
+                                                    contentDescription = stringResource(R.string.macro_delete),
+                                                    tint = MaterialTheme.colorScheme.error
+                                                )
+                                            }
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    HorizontalDivider()
+
+                    OutlinedButton(
+                        onClick = {
+                            showMacroSheet = false
+                            if (isRecordingMacro) viewModel.stopRecordingMacro() else viewModel.startRecordingMacro()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.FiberManualRecord, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(if (isRecordingMacro) R.string.stop_recording_macro else R.string.record_new_macro))
+                    }
+                }
+            }
+        }
+
         if (showPullFolderDialog) {
             AlertDialog(
                 onDismissRequest = { showPullFolderDialog = false },
-                title = { Text("Download Folder") },
+                icon = { Icon(Icons.Default.Folder, contentDescription = null) },
+                title = { Text(stringResource(R.string.pull_folder_title)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Enter the remote path on the device:", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.pull_folder_desc), style = MaterialTheme.typography.bodyMedium)
                         OutlinedTextField(
                             value = remotePathToPull,
                             onValueChange = { remotePathToPull = it },
-                            placeholder = { Text("${Environment.getExternalStorageDirectory().path}/Download") },
+                            placeholder = { Text("/sdcard/Download") },
+                            label = { Text("Remote folder") },
+                            supportingText = { Text("Files are copied from this folder on the device to the local folder you choose next.") },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = {
-                        showPullFolderDialog = false
-                        pullFolderLauncher.launch(null)
-                    }) {
-                        Text("Select Destination")
+                    TextButton(
+                        onClick = {
+                            showPullFolderDialog = false
+                            pullFolderLauncher.launch(null)
+                        },
+                        enabled = remotePathToPull.isNotBlank()
+                    ) {
+                        Text(stringResource(R.string.select_destination))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showPullFolderDialog = false }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             )
@@ -867,6 +1015,15 @@ fun MirrorScreen(
                 }
             )
         }
+
+        // Snackbar host for ViewModel events (errors, screenshot saved, ...)
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 100.dp, start = 16.dp, end = 16.dp)
+                .zIndex(10f)
+        )
 
         // Toast Overlay
         toastMessage?.let { msg ->
@@ -1100,7 +1257,8 @@ fun ConnectionStatusBadge(
         ) {
             Icon(
                 imageVector = Icons.Default.Circle,
-                contentDescription = null,
+                // The colored dot alone is not accessible nor color-blind friendly.
+                contentDescription = if (isConnected) "Connected" else "Disconnected",
                 modifier = Modifier.size(8.dp),
                 tint = if (isConnected) Color(0xFF4CAF50) else Color(0xFFF44336)
             )
@@ -1120,9 +1278,16 @@ fun ConnectionStatusBadge(
                     is HidHealthStatus.Error -> Color(0xFFF44336)
                     is HidHealthStatus.Idle -> Color.Gray
                 }
+                val healthLabel = when (hidHealth) {
+                    is HidHealthStatus.Healthy -> "healthy"
+                    is HidHealthStatus.Initializing -> "initializing"
+                    is HidHealthStatus.Warning -> "warning"
+                    is HidHealthStatus.Error -> "error"
+                    is HidHealthStatus.Idle -> "idle"
+                }
                 Icon(
-                    imageVector = Icons.Default.Circle, // We can change this to a Gamepad icon if we import it
-                    contentDescription = "HID Health",
+                    imageVector = Icons.Default.Circle,
+                    contentDescription = "HID input: $healthLabel",
                     modifier = Modifier.size(8.dp),
                     tint = healthColor
                 )

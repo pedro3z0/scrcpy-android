@@ -1200,11 +1200,15 @@ class MirrorViewModel @Inject constructor(
         }
     }
 
-    fun importMacros(json: String) {
+    fun importMacros(json: String, onResult: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             try {
                 val imported = AppJson.decodeFromString<List<Macro>>(json)
-                val current = settings.value ?: return@launch
+                val current = settings.value
+                if (current == null) {
+                    onResult(false)
+                    return@launch
+                }
                 val macros = savedMacros.value.toMutableList()
                 
                 // Merge by name, avoiding duplicates or updating if exists
@@ -1215,8 +1219,10 @@ class MirrorViewModel @Inject constructor(
                 
                 val newJson = AppJson.encodeToString(macros)
                 settingsRepository.updateSettings(current.copy(macrosJson = newJson))
+                onResult(true)
             } catch (e: Exception) {
                 DebugLog.e(TAG, "Failed to import macros", e)
+                onResult(false)
             }
         }
     }
@@ -1229,22 +1235,25 @@ class MirrorViewModel @Inject constructor(
     fun takeScreenshot() {
         viewModelScope.launch {
             val bytes = adbController.takeScreenshot(null) // null uses best method
-            if (bytes != null) {
-                try {
-                    val timestamp = System.currentTimeMillis()
-                    val filename = "screenshot_$timestamp.png"
-                    
-                    val picturesDir = context.getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES)
-                        ?: context.filesDir
-                    val file = File(picturesDir, filename)
-                    file.outputStream().use { stream ->
-                        stream.write(bytes)
-                    }
-                    DebugLog.i(TAG, "Screenshot saved to ${file.absolutePath}")
-                    _uiEvents.send(UiEvent.ShowSnackbar("Screenshot saved: $filename"))
-                } catch (e: Exception) {
-                    DebugLog.e(TAG, "Failed to save screenshot", e)
+            if (bytes == null) {
+                _uiEvents.send(UiEvent.ShowSnackbar("Screenshot failed"))
+                return@launch
+            }
+            try {
+                val timestamp = System.currentTimeMillis()
+                val filename = "screenshot_$timestamp.png"
+                
+                val picturesDir = context.getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES)
+                    ?: context.filesDir
+                val file = File(picturesDir, filename)
+                file.outputStream().use { stream ->
+                    stream.write(bytes)
                 }
+                DebugLog.i(TAG, "Screenshot saved to ${file.absolutePath}")
+                _uiEvents.send(UiEvent.ShowSnackbar("Screenshot saved: $filename"))
+            } catch (e: Exception) {
+                DebugLog.e(TAG, "Failed to save screenshot", e)
+                _uiEvents.send(UiEvent.ShowSnackbar("Failed to save screenshot: ${e.message}"))
             }
         }
     }
@@ -1260,8 +1269,10 @@ class MirrorViewModel @Inject constructor(
             val success = adbController.pullDirectory(null, remotePath, localDir)
             if (success) {
                 DebugLog.i(TAG, "Directory pull successful: $remotePath -> ${localDir.uri}")
+                _uiEvents.send(UiEvent.ShowSnackbar("Folder pulled successfully"))
             } else {
                 DebugLog.e(TAG, "Directory pull failed: $remotePath")
+                _uiEvents.send(UiEvent.ShowSnackbar("Failed to pull folder: $remotePath"))
             }
         }
     }

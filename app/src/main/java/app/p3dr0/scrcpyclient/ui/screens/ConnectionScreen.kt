@@ -1,5 +1,6 @@
 package app.p3dr0.scrcpyclient.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -16,6 +17,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,9 +56,9 @@ fun ConnectionScreen(
     onConnect: (host: String, port: Int, enableAudio: Boolean, enableControl: Boolean) -> Unit,
     viewModel: ConnectionViewModel = hiltViewModel()
 ) {
-    val settings by viewModel.settings.collectAsState()
-    val history by viewModel.history.collectAsState()
-    val error by viewModel.error.collectAsState()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val history by viewModel.history.collectAsStateWithLifecycle()
+    val error by viewModel.error.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var host by remember { mutableStateOf("") }
@@ -74,14 +76,14 @@ fun ConnectionScreen(
         }
     }
 
-    val adbState by viewModel.adbState.collectAsState()
-    val availableMethods by viewModel.availableMethods.collectAsState()
-    val discoveredDevices by viewModel.getPrioritizedDevices().collectAsState(emptyList())
-    val isConnecting by viewModel.isConnecting.collectAsState()
-    val isDiscovering by viewModel.isDiscovering.collectAsState()
-    val connectionEvent by viewModel.connectionEvent.collectAsState()
-    val wirelessPairingState by viewModel.wirelessPairingState.collectAsState()
-    val requirementsState by viewModel.requirementsState.collectAsState()
+    val adbState by viewModel.adbState.collectAsStateWithLifecycle()
+    val availableMethods by viewModel.availableMethods.collectAsStateWithLifecycle()
+    val discoveredDevices by viewModel.prioritizedDevices.collectAsStateWithLifecycle()
+    val isConnecting by viewModel.isConnecting.collectAsStateWithLifecycle()
+    val isDiscovering by viewModel.isDiscovering.collectAsStateWithLifecycle()
+    val connectionEvent by viewModel.connectionEvent.collectAsStateWithLifecycle()
+    val wirelessPairingState by viewModel.wirelessPairingState.collectAsStateWithLifecycle()
+    val requirementsState by viewModel.requirementsState.collectAsStateWithLifecycle()
 
     var showSetupGuide by remember { mutableStateOf(false) }
     var showPairingDialog by remember { mutableStateOf(false) }
@@ -89,6 +91,14 @@ fun ConnectionScreen(
     var pairingHost by remember { mutableStateOf("") }
     var pairingPort by remember { mutableIntStateOf(0) }
     var showAdvanced by remember { mutableStateOf(false) }
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
+
+    // Applies the edited max size before any kind of connection, so the value
+    // is not lost when connecting from a device card or from history.
+    val connectTo: (String, Int) -> Unit = { targetHost, targetPort ->
+        viewModel.updateMaxSize(maxSizeInput.toIntOrNull() ?: 0)
+        viewModel.connect(targetHost, targetPort)
+    }
 
     val notifPermLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -357,11 +367,10 @@ fun ConnectionScreen(
                                 pairingPort = 0
                                 showPairingDialog = true
                             },
-                            modifier = Modifier.size(36.dp)
                         ) {
                             Icon(
                                 Icons.Default.VpnKey,
-                                contentDescription = "Pair manually",
+                                contentDescription = stringResource(R.string.manual_pair_button),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -399,8 +408,8 @@ fun ConnectionScreen(
                                     }
                             )
                         } else {
-                            IconButton(onClick = { viewModel.refreshDevices() }, modifier = Modifier.size(24.dp)) {
-                                Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = MaterialTheme.colorScheme.primary)
+                            IconButton(onClick = { viewModel.refreshDevices() }) {
+                                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.refresh_devices), tint = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }
@@ -414,9 +423,10 @@ fun ConnectionScreen(
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
                     } else {
+                        // Animate the list in once; re-running this on every
+                        // discovery update made all cards flicker.
                         var listVisible by remember { mutableStateOf(false) }
-                        LaunchedEffect(discoveredDevices) {
-                            listVisible = false
+                        LaunchedEffect(Unit) {
                             kotlinx.coroutines.delay(50)
                             listVisible = true
                         }
@@ -438,7 +448,7 @@ fun ConnectionScreen(
                                             val targetPort = if (device.port == 0) (port.toIntOrNull() ?: 0) else device.port
                                             host = device.host
                                             port = targetPort.toString()
-                                            viewModel.connect(device.host, targetPort)
+                                            connectTo(device.host, targetPort)
                                         }
                                     },
                                     onPairClick = {
@@ -516,8 +526,9 @@ fun ConnectionScreen(
 
                                     OutlinedTextField(
                                         value = maxSizeInput,
-                                        onValueChange = { maxSizeInput = it },
-                                        label = { Text("Max Size (0 = unlimited)") },
+                                        onValueChange = { maxSizeInput = it.filter(Char::isDigit) },
+                                        label = { Text(stringResource(R.string.max_size)) },
+                                        supportingText = { Text("0 = unlimited") },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth(),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -526,14 +537,12 @@ fun ConnectionScreen(
                                     
                                     
                                     Button(
-                                        onClick = {
-                                            viewModel.updateMaxSize(maxSizeInput.toIntOrNull() ?: 1080)
-                                            viewModel.connect(host, port.toIntOrNull() ?: 0)
-                                        },
+                                        onClick = { connectTo(host, port.toIntOrNull() ?: 0) },
                                         modifier = Modifier.fillMaxWidth(),
-                                        enabled = !isConnecting && host.isNotEmpty()
+                                        enabled = !isConnecting && host.isNotEmpty() &&
+                                            (maxSizeInput.isBlank() || maxSizeInput.toIntOrNull() != null)
                                     ) {
-                                        Text("Connect Manually")
+                                        Text(stringResource(R.string.connect))
                                     }
 
                                     if (history.isNotEmpty()) {
@@ -543,8 +552,8 @@ fun ConnectionScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text("History", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                                            TextButton(onClick = { viewModel.clearHistory() }) {
-                                                Text("Clear", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+                                            TextButton(onClick = { showClearHistoryDialog = true }) {
+                                                Text(stringResource(R.string.clear), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
                                             }
                                         }
                                         history.forEach { conn ->
@@ -554,7 +563,7 @@ fun ConnectionScreen(
                                                     if (!isConnecting) {
                                                         host = conn.host
                                                         port = conn.port.toString()
-                                                        viewModel.connect(host, conn.port)
+                                                        connectTo(host, conn.port)
                                                     }
                                                 },
                                                 onDelete = {
@@ -584,7 +593,11 @@ fun ConnectionScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.background.copy(alpha = 0.9f))
-                        .clickable(enabled = false) {},
+                        // Consume taps so the UI behind the overlay is not interactive.
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {},
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -672,6 +685,28 @@ fun ConnectionScreen(
                 viewModel.pairDevice(pairHost, actualPort, code)
             },
             onDismiss = { showPairingDialog = false }
+        )
+    }
+
+    if (showClearHistoryDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearHistoryDialog = false },
+            icon = { Icon(Icons.Default.DeleteSweep, contentDescription = null) },
+            title = { Text(stringResource(R.string.clear_history)) },
+            text = { Text(stringResource(R.string.clear_history_confirmation)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.clearHistory()
+                    showClearHistoryDialog = false
+                }) {
+                    Text(stringResource(R.string.clear), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearHistoryDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
         )
     }
 }

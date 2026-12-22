@@ -1,5 +1,6 @@
 package app.p3dr0.scrcpyclient.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -45,7 +46,7 @@ fun ControlCustomizationScreen(
     onNavigateBack: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
-    val settings by viewModel.settings.collectAsState()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     var selectedSlot by remember { mutableIntStateOf(-1) } // -1 = none, 0-2 = slots
     
     val allControls = remember {

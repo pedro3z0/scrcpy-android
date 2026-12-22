@@ -450,15 +450,19 @@ class ConnectionViewModel @Inject constructor(
     /** 
      * Filters the discovered devices to prioritize those ready to connect.
      * Ready devices (isPairing = false) are shown at the top.
+     *
+     * Cached as a StateFlow: building a new Flow on every call made
+     * `collectAsStateWithLifecycle` restart its collection on each recomposition.
      */
-    fun getPrioritizedDevices(): Flow<List<DiscoveredDevice>> = settings.combine(discoveredDevices) { s, list ->
-        val paired = s?.pairedDevices ?: emptySet()
-        list.filter { device ->
-            // If it is a connect service (isPairing = false) and not a local connection (port != 0),
-            // we only show it if it is already paired. Unpaired connect services are hidden.
-            device.isPairing || device.port == 0 || paired.contains(device.host)
-        }.sortedWith(compareBy({ it.isPairing }, { it.name }))
-    }
+    val prioritizedDevices: StateFlow<List<DiscoveredDevice>> =
+        settings.combine(discoveredDevices) { s, list ->
+            val paired = s?.pairedDevices ?: emptySet()
+            list.filter { device ->
+                // If it is a connect service (isPairing = false) and not a local connection (port != 0),
+                // we only show it if it is already paired. Unpaired connect services are hidden.
+                device.isPairing || device.port == 0 || paired.contains(device.host)
+            }.sortedWith(compareBy({ it.isPairing }, { it.name }))
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     
     /**
      * Removes a specific connection from the connection history.

@@ -1,5 +1,6 @@
 package app.p3dr0.scrcpyclient.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -59,7 +60,7 @@ fun SettingsScreen(
     onNavigateToControlCustom: () -> Unit,
     onNavigateBack: () -> Unit
 ) {
-    val settings by viewModel.settings.collectAsState()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -190,7 +191,11 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Bitrate Slider
-                val bitrateMbps = settings.videoBitrate / 1_000_000f
+                // Local slider state: persist once when the drag ends instead
+                // of writing to DataStore on every frame.
+                var bitrateMbps by remember(settings.videoBitrate) {
+                    mutableFloatStateOf(settings.videoBitrate / 1_000_000f)
+                }
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -211,9 +216,9 @@ fun SettingsScreen(
                     }
                     Slider(
                         value = bitrateMbps,
-                        onValueChange = { 
-                            val newBitrate = (it.roundToInt() * 1_000_000)
-                            viewModel.updateSettings(settings.copy(videoBitrate = newBitrate))
+                        onValueChange = { bitrateMbps = it },
+                        onValueChangeFinished = {
+                            viewModel.updateSettings(settings.copy(videoBitrate = bitrateMbps.roundToInt() * 1_000_000))
                         },
                         valueRange = 1f..64f,
                         steps = 62,
@@ -224,6 +229,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 
                 // Max FPS Slider
+                var maxFpsLocal by remember(settings.maxFps) { mutableFloatStateOf(settings.maxFps.toFloat()) }
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -238,17 +244,19 @@ fun SettingsScreen(
                         }
                             SettingsHint(stringResource(R.string.max_fps_hint))
                         }
+                        val fpsPreview = maxFpsLocal.roundToInt()
                         Text(
-                            if (settings.maxFps == 0) stringResource(R.string.fps_uncapped) else stringResource(R.string.fps_value, settings.maxFps),
+                            if (fpsPreview == 0) stringResource(R.string.fps_uncapped) else stringResource(R.string.fps_value, fpsPreview),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
                     Slider(
-                        value = settings.maxFps.toFloat(),
-                        onValueChange = { 
-                            val fps = it.roundToInt()
+                        value = maxFpsLocal,
+                        onValueChange = { maxFpsLocal = it },
+                        onValueChangeFinished = {
+                            val fps = maxFpsLocal.roundToInt()
                             viewModel.updateSettings(settings.copy(maxFps = if (fps < 5) 0 else fps))
                         },
                         valueRange = 0f..120f,
@@ -280,6 +288,9 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Display Buffer Slider
+                var displayBufferLocal by remember(settings.displayBufferMs) {
+                    mutableFloatStateOf(settings.displayBufferMs.toFloat())
+                }
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -291,16 +302,17 @@ fun SettingsScreen(
                             SettingsHint("Add latency to smooth out jitter (0ms = lowest latency)")
                         }
                         Text(
-                            if (settings.displayBufferMs == 0) "None" else "${settings.displayBufferMs} ms",
+                            if (displayBufferLocal.roundToInt() == 0) "None" else "${displayBufferLocal.roundToInt()} ms",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
                     Slider(
-                        value = settings.displayBufferMs.toFloat(),
-                        onValueChange = { 
-                            viewModel.updateSettings(settings.copy(displayBufferMs = it.roundToInt()))
+                        value = displayBufferLocal,
+                        onValueChange = { displayBufferLocal = it },
+                        onValueChangeFinished = {
+                            viewModel.updateSettings(settings.copy(displayBufferMs = displayBufferLocal.roundToInt()))
                         },
                         valueRange = 0f..500f,
                         steps = 49,
@@ -459,21 +471,33 @@ fun SettingsScreen(
                 }
 
                 if (settings.showMetrics) {
+                    var metricsOpacityLocal by remember(settings.metricsOpacity) {
+                        mutableFloatStateOf(settings.metricsOpacity.toFloat())
+                    }
+                    var metricsRefreshLocal by remember(settings.metricsRefreshMs) {
+                        mutableFloatStateOf(settings.metricsRefreshMs.toFloat())
+                    }
                     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                        Text("Metrics Opacity: ${settings.metricsOpacity}%", style = MaterialTheme.typography.bodyMedium)
+                        Text("Metrics Opacity: ${metricsOpacityLocal.toInt()}%", style = MaterialTheme.typography.bodyMedium)
                         Slider(
-                            value = settings.metricsOpacity.toFloat(),
-                            onValueChange = { viewModel.updateSettings(settings.copy(metricsOpacity = it.toInt())) },
+                            value = metricsOpacityLocal,
+                            onValueChange = { metricsOpacityLocal = it },
+                            onValueChangeFinished = {
+                                viewModel.updateSettings(settings.copy(metricsOpacity = metricsOpacityLocal.toInt()))
+                            },
                             valueRange = 0f..100f,
                             modifier = Modifier.fillMaxWidth()
                         )
                         
                         Spacer(modifier = Modifier.height(8.dp))
                         
-                        Text("Metrics Refresh Rate: ${settings.metricsRefreshMs}ms", style = MaterialTheme.typography.bodyMedium)
+                        Text("Metrics Refresh Rate: ${metricsRefreshLocal.toInt()}ms", style = MaterialTheme.typography.bodyMedium)
                         Slider(
-                            value = settings.metricsRefreshMs.toFloat(),
-                            onValueChange = { viewModel.updateSettings(settings.copy(metricsRefreshMs = it.toInt())) },
+                            value = metricsRefreshLocal,
+                            onValueChange = { metricsRefreshLocal = it },
+                            onValueChangeFinished = {
+                                viewModel.updateSettings(settings.copy(metricsRefreshMs = metricsRefreshLocal.toInt()))
+                            },
                             valueRange = 100f..2000f,
                             steps = 18,
                             modifier = Modifier.fillMaxWidth()
@@ -529,16 +553,23 @@ fun SettingsScreen(
             
             // Advanced Connection Settings
             SettingsSection(title = stringResource(R.string.advanced_options), icon = Icons.Default.Memory) {
+                // Local text state so the field can be cleared while typing.
+                var displayIdInput by remember(settings.displayId) { mutableStateOf(settings.displayId.toString()) }
                 OutlinedTextField(
-                    value = settings.displayId.toString(),
-                    onValueChange = { 
-                        val id = it.toIntOrNull() ?: 0
-                        viewModel.updateSettings(settings.copy(displayId = id))
+                    value = displayIdInput,
+                    onValueChange = { raw ->
+                        val digits = raw.filter(Char::isDigit)
+                        displayIdInput = digits
+                        digits.toIntOrNull()?.let { id ->
+                            viewModel.updateSettings(settings.copy(displayId = id))
+                        }
                     },
                     label = { Text(stringResource(R.string.display_id_label)) },
                     supportingText = { Text(stringResource(R.string.display_id_hint)) },
+                    isError = displayIdInput.isNotEmpty() && displayIdInput.toIntOrNull() == null,
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
                     shape = RoundedCornerShape(12.dp)
                 )
                 

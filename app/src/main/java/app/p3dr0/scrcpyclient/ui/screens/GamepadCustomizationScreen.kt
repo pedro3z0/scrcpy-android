@@ -1,5 +1,6 @@
 package app.p3dr0.scrcpyclient.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -50,7 +51,7 @@ fun GamepadCustomizationScreen(
     viewModel: ConnectionViewModel,
     onBack: () -> Unit
 ) {
-    val settings by viewModel.settings.collectAsState()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     var currentLayout by remember(settings?.gamepadLayoutJson) {
         val json = settings?.gamepadLayoutJson
         mutableStateOf(if (json != null) AppJson.decodeFromString<GamepadLayout>(json) else GamepadLayout.DEFAULT)
