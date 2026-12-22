@@ -204,7 +204,7 @@ fun ConnectionScreen(
                         }
                         Spacer(modifier = Modifier.height(24.dp))
                         Text(
-                            text = "SCRCPY",
+                            text = "Scrcpy",
                             style = MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 4.sp,
