@@ -7,7 +7,7 @@
 
 param(
     [Parameter(Mandatory=$false, Position=0)]
-    [ValidateSet("init", "build-server", "build-app", "run", "help")]
+    [ValidateSet("init", "update", "build-server", "build-app", "run", "help")]
     [string]$Action = "help"
 )
 
@@ -31,6 +31,16 @@ switch ($Action) {
             Write-Success "Submodules initialized successfully."
         } else {
             Write-Error-Custom "Failed to initialize submodules."
+        }
+    }
+
+    "update" {
+        Write-Header "Updating scrcpy submodule to the latest upstream master..."
+        git submodule update --remote scrcpy
+        if ($LASTEXITCODE -eq 0) {
+            Write-Success "scrcpy updated. Rebuild the server with: .\dev.ps1 build-server"
+        } else {
+            Write-Error-Custom "Failed to update the scrcpy submodule."
         }
     }
 
@@ -71,6 +81,7 @@ switch ($Action) {
         Write-Host "Usage: .\dev.ps1 <action>`n" -ForegroundColor Yellow
         Write-Host "Actions:" -ForegroundColor White
         Write-Host "  init          - Initialize and download the native scrcpy git submodules recursively."
+        Write-Host "  update        - Update the scrcpy submodule to the latest upstream master."
         Write-Host "  build-server  - Natively compiles the Genymobile scrcpy-server jar from source and copies it to assets."
         Write-Host "  build-app     - Assembles the client Android app debug APK."
         Write-Host "  run           - Assembles, installs, and launches the app on a connected Android device."
