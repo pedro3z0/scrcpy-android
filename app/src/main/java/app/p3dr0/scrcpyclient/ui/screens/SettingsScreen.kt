@@ -111,15 +111,22 @@ fun SettingsScreen(
                         Triple("Quality", 32_000_000, 100)
                     )
                     presets.forEach { (label, bitrate, buffer) ->
-                        val isSelected = settings.videoBitrate == bitrate && settings.displayBufferMs == buffer
+                        // A preset also sets max size and codec: include them so
+                        // the chip state reflects what is actually applied.
+                        val presetMaxSize = if (label == "Fast") 720 else 0
+                        val presetCodec = if (label == "Fast") VideoCodec.H264 else VideoCodec.H265
+                        val isSelected = settings.videoBitrate == bitrate &&
+                            settings.displayBufferMs == buffer &&
+                            settings.maxSize == presetMaxSize &&
+                            settings.videoCodec == presetCodec
                         FilterChip(
                             selected = isSelected,
                             onClick = {
                                 viewModel.updateSettings(settings.copy(
                                     videoBitrate = bitrate,
                                     displayBufferMs = buffer,
-                                    maxSize = if (label == "Fast") 720 else 0,
-                                    videoCodec = if (label == "Fast") VideoCodec.H264 else VideoCodec.H265
+                                    maxSize = presetMaxSize,
+                                    videoCodec = presetCodec
                                 ))
                             },
                             label = { Text(label) },
@@ -137,6 +144,7 @@ fun SettingsScreen(
                         )
                     }
                 }
+                SettingsHint("Presets set bitrate, display buffer, max size and codec together.")
 
                 // Max Resolution Dropdown
                 var expandedRes by remember { mutableStateOf(false) }

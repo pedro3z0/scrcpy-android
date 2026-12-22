@@ -278,7 +278,9 @@ fun ControlToggleItem(
     val isPrimary = selectionMode || isQuickAction
     
     OutlinedCard(
-        onClick = { if (selectionMode) onSelect() },
+        // Tapping anywhere on the card toggles the control (or assigns it
+        // while a quick-action slot is selected).
+        onClick = { if (selectionMode) onSelect() else onToggle(!isSelected) },
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth(),
         border = BorderStroke(
@@ -333,10 +335,10 @@ fun ControlToggleItem(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     modifier = Modifier.height(32.dp)
                 ) {
-                    Text("Assign", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.assign), style = MaterialTheme.typography.labelSmall)
                 }
             } else {
-                Switch(checked = isSelected, onCheckedChange = onToggle)
+                Switch(checked = isSelected, onCheckedChange = null)
             }
         }
     }

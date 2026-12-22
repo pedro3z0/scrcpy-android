@@ -817,6 +817,24 @@ fun ActionEditorDialog(
                         )
                     }
                 }
+
+                // Explain why Confirm is disabled instead of only showing red outlines.
+                if (!isInputValid) {
+                    Text(
+                        text = when (selectedType) {
+                            "Tap" -> "Coordinates must be between 0.0 and 1.0."
+                            "Swipe" -> "Coordinates must be 0.0-1.0 and the duration at least 50 ms."
+                            "Wait" -> "Wait time must be at least 1 ms."
+                            "Key Press" -> "Enter a numeric Android key code."
+                            "Input Text", "Paste Text" -> "Text cannot be empty."
+                            "Launch App" -> "Package name cannot be empty."
+                            "Scroll" -> "Position 0.0-1.0 and numeric scroll values."
+                            else -> "Fill in the form to continue."
+                        },
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         },
         confirmButton = {

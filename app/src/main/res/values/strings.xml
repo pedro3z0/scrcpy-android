@@ -236,6 +236,7 @@
     <string name="select_buttons_to_show">Select Buttons to Show</string>
     <string name="select_all">Select All</string>
     <string name="deselect_all">Deselect All</string>
+    <string name="assign">Assign</string>
     
     <string name="ctrl_back_name">Back Button</string>
     <string name="ctrl_back_desc">Android Back action (Long press for Home)</string>
