@@ -80,7 +80,7 @@ fun HelpDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Got it")
+                Text(stringResource(R.string.got_it))
             }
         }
     )

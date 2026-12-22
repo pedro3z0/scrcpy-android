@@ -745,7 +745,7 @@ fun MirrorScreen(
                         )
                         
                         Text(
-                            text = "RECORDING MACRO",
+                            text = stringResource(R.string.recording_macro_hud),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onErrorContainer,
@@ -760,7 +760,7 @@ fun MirrorScreen(
                         )
                         
                         Text(
-                            text = "$macroActionCount actions captured",
+                            text = androidx.compose.ui.res.pluralStringResource(R.plurals.macro_actions_captured, macroActionCount),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onErrorContainer
@@ -780,7 +780,7 @@ fun MirrorScreen(
                         ) {
                             Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Stop", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.stop), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

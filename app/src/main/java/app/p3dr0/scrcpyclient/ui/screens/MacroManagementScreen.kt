@@ -159,7 +159,9 @@ fun MacroManagementScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(savedMacros, key = { it.name }) { macro ->
+                // No key by name: duplicate macro names are possible and would
+                // crash the lazy list with a duplicate-key exception.
+                items(savedMacros) { macro ->
                     MacroItem(
                         macro = macro,
                         onRun = {

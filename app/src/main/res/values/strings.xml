@@ -285,4 +285,10 @@
     <string name="record_new_macro">Record new macro</string>
     <string name="stop_recording_macro">Stop recording macro</string>
     <string name="macro_actions_count">%1$d actions</string>
+    <string name="recording_macro_hud">RECORDING MACRO</string>
+    <string name="stop">Stop</string>
+    <plurals name="macro_actions_captured">
+        <item quantity="one">%1$d action captured</item>
+        <item quantity="other">%1$d actions captured</item>
+    </plurals>
 </resources>

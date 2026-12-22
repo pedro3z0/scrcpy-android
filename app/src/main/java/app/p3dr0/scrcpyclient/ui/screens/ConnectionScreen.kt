@@ -280,11 +280,17 @@ fun ConnectionScreen(
                                             }
                                         }
                                     } else if (requirementsState.preferredMethod == app.p3dr0.scrcpyclient.adb.AdbMethod.ROOT) {
-                                        Text(
-                                            "• Root access missing or denied",
-                                            color = MaterialTheme.colorScheme.onErrorContainer,
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                "• Root access missing or denied",
+                                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            TextButton(onClick = { showSetupGuide = true }) {
+                                                Text("Help", color = MaterialTheme.colorScheme.onErrorContainer)
+                                            }
+                                        }
                                     }
                                 }
 
@@ -417,12 +423,48 @@ fun ConnectionScreen(
 
                     // Discovered Devices Cards
                     if (discoveredDevices.isEmpty()) {
-                        Text(
-                            text = "No wireless devices found. Check if Wireless Debugging is enabled.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                            ),
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Icon(
+                                    Icons.Default.Sensors,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(36.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    text = "No wireless devices found",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = "Enable Wireless Debugging on the target device to discover it automatically, or pair manually.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
+                                Spacer(Modifier.height(12.dp))
+                                OutlinedButton(onClick = {
+                                    try {
+                                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+                                    } catch (e: Exception) {
+                                        context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                                    }
+                                }) {
+                                    Text(stringResource(R.string.open_wireless_settings))
+                                }
+                            }
+                        }
                     } else {
                         // Animate the list in once; re-running this on every
                         // discovery update made all cards flicker.
