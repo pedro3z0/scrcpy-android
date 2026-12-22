@@ -1,4 +1,6 @@
-﻿plugins {
+﻿import java.util.Properties
+
+plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.hilt)
@@ -133,6 +135,18 @@ tasks.register<Exec>("buildScrcpyServer") {
     group = "scrcpy"
     description = "Builds the scrcpy server natively from the adjacent folder"
     workingDir = scrcpyRoot
+    // The scrcpy submodule has no local.properties, so pass the SDK used by
+    // this build explicitly (read from local.properties or the environment).
+    val sdkDir = rootProject.file("local.properties")
+        .takeIf { it.exists() }
+        ?.let { props ->
+            Properties().apply { props.inputStream().use { load(it) } }.getProperty("sdk.dir")
+        }
+        ?: System.getenv("ANDROID_HOME")
+    if (sdkDir != null) {
+        environment("ANDROID_HOME", sdkDir)
+        environment("ANDROID_SDK_ROOT", sdkDir)
+    }
     commandLine = if (org.gradle.internal.os.OperatingSystem.current().isWindows) {
         listOf("cmd", "/c", "gradlew.bat", ":server:assembleDebug")
     } else {

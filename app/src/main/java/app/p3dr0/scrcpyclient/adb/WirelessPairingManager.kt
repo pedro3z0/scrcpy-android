@@ -80,6 +80,9 @@ class WirelessPairingManager @Inject constructor(
     
     /** Map of host IP address to its resolved connect port. */
     private val hostConnectPorts = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    /** Map of mDNS service name to host, to clean up ports when a service disappears. */
+    private val serviceHosts = java.util.concurrent.ConcurrentHashMap<String, String>()
     
     /**
      * Returns all IP addresses assigned to this device's network interfaces.
@@ -148,6 +151,7 @@ class WirelessPairingManager @Inject constructor(
             }
             
             DebugLog.i(TAG, "Resolved: name='$name' host=$host port=$port isPairing=$isPairing")
+            serviceHosts[name] = host
 
             // Skip the device's own ADB service so we don't mirror into ourselves
             val localAddresses = getLocalAddresses()
@@ -237,7 +241,14 @@ class WirelessPairingManager @Inject constructor(
             override fun onServiceLost(serviceInfo: NsdServiceInfo) {
                 val name = serviceInfo.serviceName
                 val lostIsPairing = serviceTypeMap.remove(name) ?: isPairing
-                DebugLog.d(TAG, "Service lost: $name (isPairing=$lostIsPairing)")
+                val host = serviceHosts.remove(name)
+                // Forget stale connect ports, otherwise a later pairing could
+                // report a port that no longer exists.
+                if (!lostIsPairing && host != null) {
+                    hostConnectPorts.remove(host)
+                    _lastConnectPort.value = hostConnectPorts.values.firstOrNull()
+                }
+                DebugLog.d(TAG, "Service lost: $name (isPairing=$lostIsPairing, host=$host)")
                 trySend(DiscoveryEvent.Removed(name, lostIsPairing))
             }
         }

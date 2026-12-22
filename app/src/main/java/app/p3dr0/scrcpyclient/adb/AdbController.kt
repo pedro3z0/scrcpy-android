@@ -837,14 +837,19 @@ class AdbController @Inject constructor(
                     if (targetSerial != null && targetSerial.contains(".")) {
                         adbConnectionManager.executeCommandBinary(command)
                     } else {
-                        // For local, we can try to run it via Runtime.exec
+                        // Run locally and make sure the process is reaped.
                         val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", command))
-                        process.inputStream.readBytes()
+                        try {
+                            process.inputStream.readBytes()
+                        } finally {
+                            process.waitFor()
+                            process.destroy()
+                        }
                     }
                 }
-                AdbMethod.SHIZUKU -> {
-                     adbConnectionManager.executeCommand("adb -s ${targetSerial ?: ""} shell screencap -p")?.toByteArray()
-                }
+                // Binary-safe exec: converting the PNG through String corrupts it.
+                AdbMethod.SHIZUKU -> shizukuManager.executeCommandBinary(command)
+                AdbMethod.ROOT -> rootManager.executeBinaryAsRoot(command)
                 else -> null
             }
         } catch (e: Exception) {

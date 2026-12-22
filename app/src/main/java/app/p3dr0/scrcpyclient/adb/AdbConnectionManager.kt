@@ -44,6 +44,9 @@ class AdbConnectionManager @Inject constructor(
 
     private val forwardJobs = java.util.concurrent.ConcurrentHashMap<Int, kotlinx.coroutines.Job>()
 
+    /** Quotes a path for the device shell (single quotes, escaped embedded ones). */
+    private fun shellQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
+
     private val keyFile = File(context.filesDir, KEY_FILENAME)
     private val certFile = File(context.filesDir, CERT_FILENAME)
 
@@ -397,7 +400,7 @@ class AdbConnectionManager @Inject constructor(
             // Use exec:cat for raw binary transfer. 
             // This is significantly faster than base64 and avoids shell escaping/translation issues.
             val stream = try {
-                conn.open("exec:cat > '$remotePath'")
+                conn.open("exec:cat > ${shellQuote(remotePath)}")
             } catch (e: Exception) {
                 // Fallback to the reliable (but slower) base64 method if exec is not available
                 DebugLog.w(TAG, "exec:cat not supported, falling back to shell:base64")
@@ -438,7 +441,7 @@ class AdbConnectionManager @Inject constructor(
             val localFile = File(localPath)
             val inputStream = localFile.inputStream()
             val stream = conn.open("shell:")
-            val cmdBytes = "base64 -d > '$remotePath'\n".toByteArray(Charsets.UTF_8)
+            val cmdBytes = "base64 -d > ${shellQuote(remotePath)}\n".toByteArray(Charsets.UTF_8)
             stream.write(cmdBytes, 0, cmdBytes.size)
             
             try {
@@ -477,7 +480,7 @@ class AdbConnectionManager @Inject constructor(
             DebugLog.i(TAG, "Pulling file to stream: $remotePath")
             
             // Use exec:cat for direct binary stream from the device
-            val stream = conn.open("exec:cat '$remotePath'")
+            val stream = conn.open("exec:cat ${shellQuote(remotePath)}")
             
             try {
                 val buffer = ByteArray(65536)

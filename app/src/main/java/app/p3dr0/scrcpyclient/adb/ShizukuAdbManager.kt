@@ -6,6 +6,7 @@ import app.p3dr0.scrcpyclient.util.Constants
 import app.p3dr0.scrcpyclient.util.DebugLog
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -146,6 +147,16 @@ class ShizukuAdbManager @Inject constructor(
      * @param command The command to execute
      * @return Command output or null on failure
      */
+    private fun newShellProcess(command: String): java.lang.Process {
+        val newProcessMethod = rikka.shizuku.Shizuku::class.java.getMethod(
+            "newProcess",
+            Array<String>::class.java,
+            Array<String>::class.java,
+            String::class.java
+        )
+        return newProcessMethod.invoke(null, arrayOf("sh", "-c", command), null, null) as java.lang.Process
+    }
+
     suspend fun executeCommand(command: String): String? = withContext(Dispatchers.IO) {
         if (_state.value != ShizukuState.Ready) {
             DebugLog.w(TAG, "Shizuku not ready (state: ${_state.value}), cannot execute: $command")
@@ -154,15 +165,9 @@ class ShizukuAdbManager @Inject constructor(
         
         try {
             DebugLog.d(TAG, "Shizuku exec: $command")
-            val newProcessMethod = rikka.shizuku.Shizuku::class.java.getMethod(
-                "newProcess", 
-                Array<String>::class.java, 
-                Array<String>::class.java, 
-                String::class.java
-            )
             // Merge stderr into stdout: draining them sequentially can deadlock
             // if the child fills the stderr pipe while we block on stdout.
-            val process = newProcessMethod.invoke(null, arrayOf("sh", "-c", "$command 2>&1"), null, null) as java.lang.Process
+            val process = newShellProcess("$command 2>&1")
 
             val output = process.inputStream.bufferedReader().use { it.readText() }
             val exitCode = process.waitFor()
@@ -175,6 +180,28 @@ class ShizukuAdbManager @Inject constructor(
             }
         } catch (e: Exception) {
             DebugLog.e(TAG, "Shizuku command execution failed: $command", e)
+            null
+        }
+    }
+
+    /**
+     * Executes a command whose stdout is binary (e.g. `screencap -p`).
+     * stderr is drained separately so it cannot corrupt the output.
+     */
+    suspend fun executeCommandBinary(command: String): ByteArray? = withContext(Dispatchers.IO) {
+        if (_state.value != ShizukuState.Ready) return@withContext null
+        try {
+            DebugLog.d(TAG, "Shizuku exec (binary): $command")
+            val process = newShellProcess(command)
+            kotlinx.coroutines.coroutineScope {
+                val errorJob = launch(Dispatchers.IO) { process.errorStream.readBytes() }
+                val output = process.inputStream.readBytes()
+                val exitCode = process.waitFor()
+                errorJob.join()
+                if (exitCode != 0) null else output
+            }
+        } catch (e: Exception) {
+            DebugLog.e(TAG, "Shizuku binary command failed: $command", e)
             null
         }
     }

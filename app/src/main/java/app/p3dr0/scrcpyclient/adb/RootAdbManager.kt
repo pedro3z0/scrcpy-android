@@ -3,6 +3,7 @@
 import app.p3dr0.scrcpyclient.util.Constants
 import app.p3dr0.scrcpyclient.util.DebugLog
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.DataOutputStream
@@ -108,6 +109,32 @@ class RootAdbManager @Inject constructor() {
         }
     }
     
+    /**
+     * Executes a command as root whose stdout is binary (e.g. `screencap -p`).
+     * stderr is drained separately so it cannot corrupt the output.
+     */
+    suspend fun executeBinaryAsRoot(command: String): ByteArray? = withContext(Dispatchers.IO) {
+        if (!isRootAvailable()) return@withContext null
+        try {
+            val process = ProcessBuilder("su").start()
+            val outputStream = DataOutputStream(process.outputStream)
+            outputStream.writeBytes("$command\n")
+            outputStream.writeBytes("exit\n")
+            outputStream.flush()
+
+            kotlinx.coroutines.coroutineScope {
+                val errorJob = launch(Dispatchers.IO) { process.errorStream.readBytes() }
+                val output = process.inputStream.readBytes()
+                val exitCode = process.waitFor()
+                errorJob.join()
+                if (exitCode != 0) null else output
+            }
+        } catch (e: Exception) {
+            DebugLog.e(TAG, "Root binary command failed: $command", e)
+            null
+        }
+    }
+
     /**
      * Pushes a file to a path on device (requires root for protected paths).
      */
