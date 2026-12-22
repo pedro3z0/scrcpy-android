@@ -1,0 +1,260 @@
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Scrcpy Mobile</string>
+    <string name="home_subtitle">Mirror and control Android devices</string>
+
+    <!-- General Actions -->
+    <string name="back">Back</string>
+    <string name="refresh_devices">Refresh devices</string>
+    <string name="connect">Connect</string>
+    <string name="start_mirroring">Start Mirroring</string>
+    
+    <!-- Connection Screen -->
+    <string name="connect_to_device">Connect to Device</string>
+    <string name="adb_access_available">ADB Access Available</string>
+    <string name="target_device">Target Device</string>
+    <string name="device_host_label">Device / Host</string>
+    <string name="device_host_hint">Enter the IP address (e.g. 192.168.1.5) or select a paired device.</string>
+    <string name="device_host_placeholder">Serial or IP address</string>
+    <string name="server_port">ADB Port</string>
+    <string name="server_port_hint">Port for the ADB connection on the target device. Different from the port in the pairing process.</string>
+    <string name="port_placeholder">27183</string>
+    <string name="stream_settings">Stream Settings</string>
+    <string name="max_size">Max Size</string>
+    <string name="max_size_placeholder">0=Native</string>
+    <string name="show_metrics">Network and Display Metrics</string>
+    <string name="show_metrics_hint">Show an on-screen overlay with FPS and connection details</string>
+    <string name="metrics_opacity_label">Overlay Opacity</string>
+    <string name="metrics_opacity_value">%1$d%%</string>
+    <string name="bitrate_label">Bitrate (Mbps)</string>
+    <string name="enable_audio">Enable Audio</string>
+    <string name="pushing_server">Pushing server…</string>
+    <string name="starting_server">Starting server…</string>
+    <string name="forwarding_port">Forwarding port…</string>
+    <string name="connecting">Connecting…</string>
+    <string name="searching_devices">Searching…</string>
+    <string name="connecting_to">Connecting to %1$s:%2$d…</string>
+    <string name="connection_failed">Connection Failed</string>
+    <string name="reconnecting_attempt">Reconnecting (Attempt %1$d/%2$d)…</string>
+    <string name="connection_failed_reconnect">Failed to reconnect after %1$d attempts. Please check your network and try again.</string>
+    <string name="advanced_options">Advanced Options</string>
+    <string name="display_id_label">Display ID</string>
+    <string name="crop_label">Crop (width:height:x:y)</string>
+    <string name="power_off_on_close_label">Power off on close</string>
+    <string name="clipboard_autosync_label">Clipboard auto-sync</string>
+    <string name="turn_screen_off_label">Turn screen off</string>
+    <string name="enable_control_label">Enable Control</string>
+    <string name="video_source_label">Video Source</string>
+    <string name="video_source_screen">Screen</string>
+    <string name="video_source_camera">Camera</string>
+    <string name="camera_id_label">Camera ID</string>
+    <string name="camera_id_placeholder">0, 1, …</string>
+    <string name="virtual_display_label">Virtual Display</string>
+    <string name="virtual_display_hint">Resolution (e.g. 1920x1080)</string>
+    
+    <!-- ADB Methods -->
+    <string name="adb_method_label">ADB Connection Method</string>
+    <string name="adb_method_select">Select ADB Method</string>
+    <string name="adb_method_auto">Auto</string>
+    <string name="adb_method_available">Available: %1$s</string>
+    <string name="adb_method_auto_desc">Recommended. Chooses best method in order: Shizuku > Root > Wireless.</string>
+    <string name="adb_method_shizuku_desc">Uses the Shizuku app. High performance, no root required after setup.</string>
+    <string name="adb_method_root_desc">Uses local root access. Very powerful, no external apps needed.</string>
+    <string name="adb_method_wireless_desc">Official Android 11+ Wireless Debugging. Works over Wi-Fi without root.</string>
+    <string name="adb_method_manual_desc">Manual TCP connection. For advanced users or external setups.</string>
+    
+    <!-- Wireless Pairing -->
+    <string name="wireless_pairing_title">Wireless Pairing</string>
+    <string name="wireless_pairing_desc">Enter the 6-digit pairing code shown on your device.</string>
+    <string name="pairing_code_label">Pairing Code</string>
+    <string name="pairing_code_placeholder">123456</string>
+    <string name="pair">Pair</string>
+    <string name="pairing_required_suffix"> (Pairing required) - </string>
+    <string name="manual_pair_button">Pair with code</string>
+    <string name="open_wireless_settings">Open Wireless Debugging Settings</string>
+    <string name="manual_pair_dialog_title">Manual Pairing</string>
+    <string name="manual_pair_dialog_desc">Enter the pairing address and code shown in Wireless Debugging settings (Android 11+).</string>
+    <string name="pairing_host_label">Pairing Host (IP)</string>
+    <string name="pairing_port_label">Pairing Port</string>
+    <string name="pairing_success">Pairing successful! You can now connect.</string>
+    <string name="pairing_failed">Pairing failed: %1$s</string>
+
+    <!-- Settings Screen -->
+    <string name="settings">Settings</string>
+    <string name="video_settings">Video Settings</string>
+    <string name="max_fps">Max FPS</string>
+    <string name="max_fps_hint">Limit stream framerate</string>
+    <string name="max_fps_placeholder">0=Uncapped</string>
+    <string name="fps_uncapped">Uncapped</string>
+    <string name="fps_value">%1$d FPS</string>
+    <string name="bitrate_value">%1$d Mbps</string>
+    <string name="max_size_label">Max Size</string>
+    <string name="max_size_hint">Select resolution limit</string>
+    <string name="resolution_native">Native</string>
+    <string name="resolution_limit_label">Resolution Limit</string>
+    <string name="resolution_limit_hint">Max height in pixels (e.g. 1080). 0 = native resolution.</string>
+    <string name="custom_options_title">Advanced Custom Options</string>
+    <string name="custom_options_label">Custom Scrcpy Options</string>
+    <string name="custom_options_hint">Additional arguments (e.g. audio_source=mic)</string>
+    <string name="custom_options_placeholder">e.g. audio_source=mic</string>
+    <string name="video_codec">Video Codec</string>
+    <string name="video_codec_hint">H264: Maximum compatibility\nH265: Better quality, lower bandwidth\nAV1: Highest quality (requires newer hardware)</string>
+    <string name="audio_settings">Audio Settings</string>
+    <string name="audio_codec">Audio Codec</string>
+    <string name="audio_codec_hint">OPUS: Fast / lightweight\nAAC: Widely supported\nRAW: Uncompressed quality</string>
+    <string name="display_settings">Display &amp; Input</string>
+    <string name="use_dynamic_color">Use Dynamic Color (Monet)</string>
+    <string name="use_dynamic_color_hint">Match app colors with system wallpaper (Android 12+)</string>
+    <string name="show_touches">Show Touches</string>
+    <string name="show_touches_hint">Display physical interactions on the mirrored screen</string>
+    <string name="stay_awake">Stay Awake</string>
+    <string name="stay_awake_hint">Keep the device screen on while mirroring</string>
+    <string name="clipboard_autosync_hint">Automatically sync clipboard between device and remote</string>
+    <string name="display_id_hint">Specific display to mirror (0 is default)</string>
+    <string name="crop_hint">Crop screen area. Format: width:height:x:y</string>
+    <string name="power_off_on_close_hint">Turn off the device screen when the connection is closed</string>
+    <string name="turn_screen_off_hint">Turn off the device screen while mirroring is active</string>
+    <string name="connection_history">Connection History</string>
+    <string name="clear_history">Clear History</string>
+    <string name="no_recent_connections">No recent connections</string>
+    <string name="clear_history_confirmation">Are you sure you want to clear connection history?</string>
+    <string name="cancel">Cancel</string>
+    <string name="clear">Clear</string>
+    <string name="unknown_device">Unknown Device</string>
+
+    <!-- Home Screen -->
+    <string name="no_connected_devices">No connected devices</string>
+    <string name="connect_new_device">Connect New Device</string>
+    <string name="recent_connections">Recent Connections</string>
+
+    <!-- Setup Guide -->
+    <string name="setup_guide">Setup Guide</string>
+    <string name="setup_guide_shizuku_title">1. Shizuku (Recommended)</string>
+    <string name="setup_guide_shizuku_desc">Install the Shizuku app and activate it via Wireless Debugging or Root. It allows Scrcpy Mobile to use ADB commands without a PC.</string>
+    <string name="setup_guide_wireless_title">2. Wireless Debugging</string>
+    <string name="setup_guide_wireless_desc">Enable \"Wireless Debugging\" in Developer Options (Android 11+). Pair using the 6-digit code directly on device. No PC required.</string>
+    <string name="setup_guide_root_title">3. Root Access</string>
+    <string name="setup_guide_root_desc">If your device is rooted, Scrcpy Mobile can automatically use ADB permissions.</string>
+    <string name="setup_guide_manual_title">4. Manual (PC Required)</string>
+    <string name="setup_guide_manual_desc">Connect the target device to a PC, run \"adb tcpip 5555\", and then connect using its IP address in this app.</string>
+
+    <!-- Controls & Help -->
+    <string name="video_source_screen_hint">Default. Mirrors the primary display content.</string>
+    <string name="video_source_camera_hint">Mirrors the device camera directly. ID 0 is usually back, 1 is front.</string>
+    <string name="video_source_virtual_display_hint">Creates a temporary secondary display. Useful for privacy or multitasking.</string>
+
+    <string name="controls_guide">Controls Guide</string>
+    <string name="got_it">Got it</string>
+    <string name="close_controls">Close controls</string>
+    <string name="open_controls">Open controls</string>
+    
+    <string name="control_power">Power</string>
+    <string name="control_power_desc">Turn device screen on/off (or wake up)</string>
+    <string name="control_volume_up">Volume Up</string>
+    <string name="control_volume_up_desc">Increase device volume</string>
+    <string name="control_volume_down">Volume Down</string>
+    <string name="control_volume_down_desc">Decrease device volume</string>
+    <string name="control_home">Home</string>
+    <string name="control_home_desc">Go to device Home screen</string>
+    <string name="control_back">Back</string>
+    <string name="control_back_desc">Simulate Back button press</string>
+    <string name="control_recents">Recents</string>
+    <string name="control_recents_desc">Show recent apps</string>
+    <string name="control_notifications">Notifications</string>
+    <string name="control_notifications_desc">Expand notification panel</string>
+    <string name="control_keyboard">Keyboard</string>
+    <string name="control_keyboard_desc">Toggle on-screen keyboard input</string>
+    <string name="control_rotate">Rotate</string>
+    <string name="control_rotate_desc">Rotate device screen</string>
+    <string name="control_record">Record</string>
+    <string name="control_record_desc">Start/Stop screen recording</string>
+    <string name="control_disconnect">Disconnect</string>
+    <string name="control_disconnect_desc">Close connection</string>
+    <string name="control_help">Help</string>
+    <string name="control_help_desc">Show this help guide</string>
+    
+    <string name="start_recording">Start Recording</string>
+    <string name="stop_recording">Stop Recording</string>
+    <string name="vol_plus">Vol+</string>
+    <string name="vol_minus">Vol-</string>
+
+    <!-- Floating Toolbar Section Labels -->
+    <string name="control_section_nav">Navigation</string>
+    <string name="control_section_system">System</string>
+    <string name="control_section_tools">Tools</string>
+
+    <!-- Macro Management & Actions -->
+    <string name="macro_sample_paste_title">Sample: Paste Hello</string>
+    <string name="macro_sample_paste_content">Hello from Scrcpy Android!</string>
+    <string name="macro_recording_stopped_disconnect">Recording stopped due to disconnect</string>
+    <string name="macro_save_title">Save Macro</string>
+    <string name="macro_save_desc">Enter a name for your macro:</string>
+    <string name="macro_unnamed">Unnamed Macro</string>
+    <string name="macro_saved">Macro \'%1$s\' saved</string>
+    <string name="macro_discarded_no_actions">Macro discarded (no actions)</string>
+    <string name="macro_import">Import</string>
+    <string name="macro_export">Export</string>
+    <string name="macro_run">Run</string>
+    <string name="macro_delete">Delete</string>
+    <string name="saved_macros">Saved Macros</string>
+
+    <!-- Floating Toolbar Specific -->
+    <string name="control_gamepad">Virtual Gamepad</string>
+    <string name="control_test_macro">Test Macro</string>
+    <string name="control_record_macro_start">Record Macro</string>
+    <string name="control_record_macro_stop">Stop Recording Macro</string>
+    <string name="control_mouse_capture">Capture Mouse</string>
+    <string name="control_mouse_release">Release Mouse</string>
+    <string name="control_screenshot">Screenshot</string>
+    <string name="control_pull_folder">Pull Folder</string>
+    
+    <!-- Control Customization -->
+    <string name="customize_controls">Customize Controls</string>
+    <string name="customize_floating_controls">Customize Floating Controls</string>
+    <string name="toolbar_preview">Toolbar Preview</string>
+    <string name="toolbar_preview_desc">Buttons shown in mirroring session</string>
+    <string name="quick_actions_title">Quick Actions (Choose 3)</string>
+    <string name="quick_actions_desc">Pick 3 buttons for the primary bar. Highlight a slot then tap a button below.</string>
+    <string name="slot_label">Slot %1$d</string>
+    <string name="select_buttons_to_show">Select Buttons to Show</string>
+    <string name="select_all">Select All</string>
+    <string name="deselect_all">Deselect All</string>
+    
+    <string name="ctrl_back_name">Back Button</string>
+    <string name="ctrl_back_desc">Android Back action (Long press for Home)</string>
+    <string name="ctrl_home_name">Home Button</string>
+    <string name="ctrl_home_desc">Android Home action</string>
+    <string name="ctrl_recents_name">Recents Button</string>
+    <string name="ctrl_recents_desc">Android Recents/Overview action</string>
+    <string name="ctrl_power_name">Power Button</string>
+    <string name="ctrl_power_desc">Android Power button action</string>
+    <string name="ctrl_vol_up_name">Volume Up</string>
+    <string name="ctrl_vol_up_desc">Increase device volume</string>
+    <string name="ctrl_vol_down_name">Volume Down</string>
+    <string name="ctrl_vol_down_desc">Decrease device volume</string>
+    <string name="ctrl_keyboard_name">Keyboard Toggle</string>
+    <string name="ctrl_keyboard_desc">Show/hide software keyboard</string>
+    <string name="ctrl_gamepad_name">Virtual Gamepad</string>
+    <string name="ctrl_gamepad_desc">Show/hide virtual gamepad overlay</string>
+    <string name="ctrl_recording_name">Screen Recording</string>
+    <string name="ctrl_recording_desc">Record device screen to local storage</string>
+    <string name="ctrl_record_macro_name">Macro Recording</string>
+    <string name="ctrl_record_macro_desc">Record and save input macros</string>
+    <string name="ctrl_mouse_name">Mouse Capture</string>
+    <string name="ctrl_mouse_desc">Capture desktop mouse movement</string>
+    <string name="ctrl_rotate_name">Rotate Device</string>
+    <string name="ctrl_rotate_desc">Trigger device screen rotation</string>
+    <string name="ctrl_screenshot_name">Screenshot</string>
+    <string name="ctrl_screenshot_desc">Capture device screenshot</string>
+    <string name="ctrl_pull_folder_name">Pull Folder</string>
+    <string name="ctrl_pull_folder_desc">Download a folder from the device</string>
+    <string name="ctrl_test_macro_name">Test Macro</string>
+    <string name="ctrl_test_macro_desc">Run a built-in test macro</string>
+    <string name="ctrl_disconnect_name">Disconnect</string>
+    <string name="ctrl_disconnect_desc">Close the mirroring session</string>
+
+    <!-- File Pull Dialog -->
+    <string name="pull_folder_title">Download Folder</string>
+    <string name="pull_folder_desc">Enter the remote path on the device:</string>
+    <string name="select_destination">Select Destination</string>
+</resources>

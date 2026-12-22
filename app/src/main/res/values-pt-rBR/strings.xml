@@ -1,0 +1,162 @@
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Scrcpy Mobile</string>
+    <string name="home_subtitle">Espelhe e controle dispositivos Android</string>
+
+    <!-- General Actions -->
+    <string name="back">Voltar</string>
+    <string name="refresh_devices">Atualizar dispositivos</string>
+    <string name="connect">Conectar</string>
+    <string name="start_mirroring">Iniciar Espelhamento</string>
+    
+    <!-- Connection Screen -->
+    <string name="connect_to_device">Conectar ao Dispositivo</string>
+    <string name="adb_access_available">Acesso ADB Disponível</string>
+    <string name="target_device">Dispositivo Alvo</string>
+    <string name="device_host_label">Dispositivo / Host</string>
+    <string name="device_host_placeholder">Serial ou endereço IP</string>
+    <string name="server_port">Porta do Servidor (Local)</string>
+    <string name="port_placeholder">27183</string>
+    <string name="stream_settings">Configurações de Stream</string>
+    <string name="max_size">Tamanho Máx.</string>
+    <string name="max_size_placeholder">0=Nativo</string>
+    <string name="bitrate_label">Taxa de Bits (Mbps)</string>
+    <string name="enable_audio">Ativar Áudio</string>
+    <string name="pushing_server">Enviando servidor…</string>
+    <string name="starting_server">Iniciando servidor…</string>
+    <string name="forwarding_port">Redirecionando porta…</string>
+    <string name="connecting">Conectando…</string>
+    <string name="connecting_to">Conectando a %1$s:%2$d…</string>
+    <string name="connection_failed">Falha na Conexão</string>
+    <string name="reconnecting_attempt">Reconectando (Tentativa %1$d/%2$d)…</string>
+    <string name="advanced_options">Opções Avançadas</string>
+    <string name="display_id_label">ID da Tela</string>
+    <string name="crop_label">Recorte (largura:altura:x:y)</string>
+    <string name="power_off_on_close_label">Desligar ao fechar</string>
+    <string name="clipboard_autosync_label">Auto-sincronizar área de transferência</string>
+    <string name="turn_screen_off_label">Desligar tela do dispositivo</string>
+    <string name="enable_control_label">Ativar Controle</string>
+    <string name="video_source_label">Fonte de Vídeo</string>
+    <string name="video_source_screen">Tela</string>
+    <string name="video_source_camera">Câmera</string>
+    <string name="camera_id_label">ID da Câmera</string>
+    <string name="virtual_display_label">Display Virtual (Novo)</string>
+    <string name="virtual_display_hint">Resolução (ex: 1920x1080)</string>
+    
+    <!-- ADB Methods -->
+    <string name="adb_method_label">Método de Conexão ADB</string>
+    <string name="adb_method_select">Selecionar Método ADB</string>
+    <string name="adb_method_auto">Automático</string>
+    <string name="adb_method_available">Disponível: %1$s</string>
+    
+    <!-- Wireless Pairing -->
+    <string name="wireless_pairing_title">Emparelhamento Sem Fio</string>
+    <string name="wireless_pairing_desc">Digite o código de emparelhamento de 6 dígitos exibido no seu dispositivo.</string>
+    <string name="pairing_code_label">Código de Emparelhamento</string>
+    <string name="pairing_code_placeholder">123456</string>
+    <string name="pair">Emparelhar</string>
+    <string name="pairing_required_suffix"> (Emparelhamento necessário) - </string>
+
+    <!-- Settings Screen -->
+    <string name="settings">Configurações</string>
+    <string name="video_settings">Configurações de Vídeo</string>
+    <string name="max_fps">FPS Máximo</string>
+    <string name="max_fps_placeholder">0=Ilimitado</string>
+    <string name="video_codec">Codec de Vídeo</string>
+    <string name="audio_settings">Configurações de Áudio</string>
+    <string name="audio_codec">Codec de Áudio</string>
+    <string name="display_settings">Tela e Entrada</string>
+    <string name="show_touches">Mostrar Toques</string>
+    <string name="stay_awake">Manter Ativo</string>
+    <string name="connection_history">Histórico de Conexões</string>
+    <string name="clear_history">Limpar Histórico</string>
+    <string name="no_recent_connections">Nenhuma conexão recente</string>
+    <string name="clear_history_confirmation">Tem certeza que deseja limpar o histórico de conexões?</string>
+    <string name="cancel">Cancelar</string>
+    <string name="clear">Limpar</string>
+    <string name="unknown_device">Dispositivo Desconhecido</string>
+
+    <!-- Home Screen -->
+    <string name="no_connected_devices">Nenhum dispositivo conectado</string>
+    <string name="connect_new_device">Conectar Novo Dispositivo</string>
+    <string name="recent_connections">Conexões Recentes</string>
+
+    <!-- Setup Guide -->
+    <string name="setup_guide">Guia de Configuração</string>
+    <string name="setup_guide_shizuku_title">1. Shizuku (Recomendado)</string>
+    <string name="setup_guide_shizuku_desc">Instale o aplicativo Shizuku e ative-o via Depuração Sem Fio ou Root. Ele permite que o Scrcpy Mobile use comandos ADB sem um PC.</string>
+    <string name="setup_guide_wireless_title">2. Depuração Sem Fio</string>
+    <string name="setup_guide_wireless_desc">Ative a \"Depuração Sem Fio\" nas Opções do Desenvolvedor no dispositivo alvo. Emparelhe usando o código de 6 dígitos.</string>
+    <string name="setup_guide_root_title">3. Acesso Root</string>
+    <string name="setup_guide_root_desc">Se o seu dispositivo tiver root, o Scrcpy Mobile pode usar as permissões ADB automaticamente.</string>
+    <string name="setup_guide_manual_title">4. Manual (PC Necessário)</string>
+    <string name="setup_guide_manual_desc">Conecte o dispositivo alvo a um PC, execute \"adb tcpip 5555\" e conecte usando o endereço IP neste aplicativo.</string>
+
+    <!-- Macro Management & Actions -->
+    <string name="macro_sample_paste_title">Exemplo: Colar Olá</string>
+    <string name="macro_sample_paste_content">Olá do Scrcpy Android!</string>
+    <string name="macro_recording_stopped_disconnect">Gravação parada devido a desconexão</string>
+    <string name="macro_save_title">Salvar Macro</string>
+    <string name="macro_save_desc">Digite um nome para o seu macro:</string>
+    <string name="macro_unnamed">Macro Sem Nome</string>
+    <string name="macro_saved">Macro \'%1$s\' salvo</string>
+    <string name="macro_discarded_no_actions">Macro descartado (sem ações)</string>
+    <string name="macro_import">Importar</string>
+    <string name="macro_export">Exportar</string>
+    <string name="macro_run">Executar</string>
+    <string name="macro_delete">Excluir</string>
+    <string name="saved_macros">Macros Salvos</string>
+
+    <!-- Floating Toolbar Specific -->
+    <string name="control_gamepad">Gamepad Virtual</string>
+    <string name="control_test_macro">Macro de Teste</string>
+    <string name="control_record_macro_start">Gravar Macro</string>
+    <string name="control_record_macro_stop">Parar Gravação de Macro</string>
+    <string name="control_mouse_capture">Capturar Mouse</string>
+    <string name="control_mouse_release">Liberar Mouse</string>
+    <string name="control_screenshot">Captura de Tela</string>
+    <string name="control_pull_folder">Baixar Pasta</string>
+    
+    <!-- Control Customization -->
+    <string name="customize_controls">Personalizar Controles</string>
+    <string name="customize_floating_controls">Personalizar Controles Flutuantes</string>
+    <string name="toolbar_preview">Visualização da Barra</string>
+    <string name="toolbar_preview_desc">Botões mostrados na sessão de espelhamento</string>
+    <string name="select_buttons_to_show">Selecione os Botões para Mostrar</string>
+    
+    <string name="ctrl_back_name">Botão Voltar</string>
+    <string name="ctrl_back_desc">Ação de Voltar do Android (Pressione e segure para Início)</string>
+    <string name="ctrl_home_name">Botão Início</string>
+    <string name="ctrl_home_desc">Ação de Início do Android</string>
+    <string name="ctrl_recents_name">Botão Recentes</string>
+    <string name="ctrl_recents_desc">Ação de Recentes/Visão Geral do Android</string>
+    <string name="ctrl_power_name">Botão de Energia</string>
+    <string name="ctrl_power_desc">Ação do botão de ligar/desligar do Android</string>
+    <string name="ctrl_vol_up_name">Aumentar Volume</string>
+    <string name="ctrl_vol_up_desc">Aumentar o volume do dispositivo</string>
+    <string name="ctrl_vol_down_name">Diminuir Volume</string>
+    <string name="ctrl_vol_down_desc">Diminuir o volume do dispositivo</string>
+    <string name="ctrl_keyboard_name">Alternar Teclado</string>
+    <string name="ctrl_keyboard_desc">Mostrar/ocultar teclado virtual</string>
+    <string name="ctrl_gamepad_name">Gamepad Virtual</string>
+    <string name="ctrl_gamepad_desc">Mostrar/ocultar sobreposição de gamepad virtual</string>
+    <string name="ctrl_recording_name">Gravação de Tela</string>
+    <string name="ctrl_recording_desc">Gravar tela do dispositivo no armazenamento local</string>
+    <string name="ctrl_record_macro_name">Gravação de Macro</string>
+    <string name="ctrl_record_macro_desc">Gravar e salvar macros de entrada</string>
+    <string name="ctrl_mouse_name">Captura de Mouse</string>
+    <string name="ctrl_mouse_desc">Capturar movimento do mouse no desktop</string>
+    <string name="ctrl_rotate_name">Rotacionar Dispositivo</string>
+    <string name="ctrl_rotate_desc">Acionar rotação da tela do dispositivo</string>
+    <string name="ctrl_screenshot_name">Captura de Tela</string>
+    <string name="ctrl_screenshot_desc">Capturar imagem da tela do dispositivo</string>
+    <string name="ctrl_pull_folder_name">Baixar Pasta</string>
+    <string name="ctrl_pull_folder_desc">Baixar uma pasta do dispositivo</string>
+    <string name="ctrl_disconnect_name">Desconectar</string>
+    <string name="ctrl_disconnect_desc">Fechar a sessão de espelhamento</string>
+
+    <!-- File Pull Dialog -->
+    <string name="pull_folder_title">Baixar Pasta</string>
+    <string name="pull_folder_desc">Digite o caminho remoto no dispositivo:</string>
+    <string name="select_destination">Selecionar Destino</string>
+</resources>

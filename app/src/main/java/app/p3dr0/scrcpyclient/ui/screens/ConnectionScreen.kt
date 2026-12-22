@@ -1,0 +1,1222 @@
+package app.p3dr0.scrcpyclient.ui.screens
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.*
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import app.p3dr0.scrcpyclient.R
+import app.p3dr0.scrcpyclient.adb.AdbMethod
+import app.p3dr0.scrcpyclient.adb.AdbOperationState
+import app.p3dr0.scrcpyclient.adb.DiscoveredDevice
+import app.p3dr0.scrcpyclient.data.repository.SavedConnection
+import app.p3dr0.scrcpyclient.ui.viewmodel.ConnectionViewModel
+import app.p3dr0.scrcpyclient.ui.theme.premiumClickable
+import androidx.compose.ui.platform.LocalContext
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ConnectionScreen(
+    onConnect: (host: String, port: Int, enableAudio: Boolean, enableControl: Boolean) -> Unit,
+    viewModel: ConnectionViewModel = hiltViewModel()
+) {
+    val settings by viewModel.settings.collectAsState()
+    val history by viewModel.history.collectAsState()
+    val error by viewModel.error.collectAsState()
+    val context = LocalContext.current
+
+    var host by remember { mutableStateOf("") }
+    var port by remember { mutableStateOf("") }
+    var maxSizeInput by remember { mutableStateOf("") }
+    var hasLoadedSettings by remember { mutableStateOf(false) }
+
+    LaunchedEffect(settings) {
+        if (!hasLoadedSettings && settings != null) {
+            val s = settings!!
+            host = s.lastHost.takeIf { it != "localhost" } ?: ""
+            port = s.lastPort.toString()
+            maxSizeInput = s.maxSize.toString()
+            hasLoadedSettings = true
+        }
+    }
+
+    val adbState by viewModel.adbState.collectAsState()
+    val availableMethods by viewModel.availableMethods.collectAsState()
+    val discoveredDevices by viewModel.getPrioritizedDevices().collectAsState(emptyList())
+    val isConnecting by viewModel.isConnecting.collectAsState()
+    val isDiscovering by viewModel.isDiscovering.collectAsState()
+    val connectionEvent by viewModel.connectionEvent.collectAsState()
+    val wirelessPairingState by viewModel.wirelessPairingState.collectAsState()
+    val requirementsState by viewModel.requirementsState.collectAsState()
+
+    var showSetupGuide by remember { mutableStateOf(false) }
+    var showPairingDialog by remember { mutableStateOf(false) }
+    var pairingCode by remember { mutableStateOf("") }
+    var pairingHost by remember { mutableStateOf("") }
+    var pairingPort by remember { mutableIntStateOf(0) }
+    var showAdvanced by remember { mutableStateOf(false) }
+
+    val notifPermLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* result handled by the requirements polling loop */ }
+
+        LaunchedEffect(connectionEvent) {
+            connectionEvent?.let { (h, p) ->
+                viewModel.connectionHandled()
+                onConnect(h, p, settings?.enableAudio ?: true, true)
+            }
+        }
+
+        LaunchedEffect(error) {
+            error?.let {
+                Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+                viewModel.clearError()
+            }
+        }
+
+        BackHandler(enabled = isConnecting) {
+            viewModel.cancelConnection()
+        }
+
+    LaunchedEffect(discoveredDevices) {
+        if (host.isEmpty() && discoveredDevices.any { !it.isPairing }) {
+            val firstReady = discoveredDevices.first { !it.isPairing }
+            host = firstReady.host
+            port = if (firstReady.port != 0) firstReady.port.toString() else port
+        }
+    }
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            // Replaced default topbar with a Hero header in the main scrollable area
+        }
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            val state = rememberScrollState()
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(state),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                val heroTransition = rememberInfiniteTransition(label = "hero")
+                val logoScale by heroTransition.animateFloat(
+                    initialValue = 0.95f,
+                    targetValue = 1.05f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(2500, easing = EaseInOutSine),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "logoScale"
+                )
+                val colorAlpha by heroTransition.animateFloat(
+                    initialValue = 0.3f,
+                    targetValue = 0.7f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(4000, easing = EaseInOutSine),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "colorAlpha"
+                )
+
+                // Hero Header
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.95f),
+                                    MaterialTheme.colorScheme.primary.copy(alpha = colorAlpha),
+                                    MaterialTheme.colorScheme.surface
+                                )
+                            )
+                        )
+                        .padding(horizontal = 24.dp, vertical = 64.dp)
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Surface(
+                            modifier = Modifier
+                                .size(80.dp)
+                                .graphicsLayer {
+                                    scaleX = logoScale
+                                    scaleY = logoScale
+                                },
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CastConnected,
+                                contentDescription = "Logo",
+                                modifier = Modifier.padding(16.dp).fillMaxSize(),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Text(
+                            text = "SCRCPY",
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 4.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "WIRELESS MIRRORING",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.sp,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                        )
+                    }
+                }
+
+                // Main Content Area
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // Method Selector
+                    MethodSelectorCard(
+                        currentMethod = settings?.preferredAdbMethod ?: "Auto",
+                        availableMethods = availableMethods,
+                        onMethodSelected = { viewModel.updatePreferredMethod(it) },
+                        onHelpClick = { showSetupGuide = true }
+                    )
+
+                    // Requirements Warning
+                    if (!requirementsState.isAllGranted) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Missing Requirements", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer, fontWeight = FontWeight.Bold)
+                                }
+                                Spacer(Modifier.height(8.dp))
+
+                                if (!requirementsState.hasWifiConnected) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            "• Wi-Fi is disconnected",
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        TextButton(onClick = {
+                                            context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
+                                        }) {
+                                            Text("Open", color = MaterialTheme.colorScheme.onErrorContainer)
+                                        }
+                                    }
+                                }
+
+                                if (!requirementsState.isPreferredMethodReady) {
+                                    if (requirementsState.preferredMethod == app.p3dr0.scrcpyclient.adb.AdbMethod.SHIZUKU) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                "• Shizuku permission missing",
+                                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            TextButton(onClick = { viewModel.requestShizukuPermission() }) {
+                                                Text("Grant", color = MaterialTheme.colorScheme.onErrorContainer)
+                                            }
+                                        }
+                                    } else if (requirementsState.preferredMethod == app.p3dr0.scrcpyclient.adb.AdbMethod.ROOT) {
+                                        Text(
+                                            "• Root access missing or denied",
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                    }
+                                }
+
+                                if (requirementsState.preferredMethod == app.p3dr0.scrcpyclient.adb.AdbMethod.WIRELESS && !requirementsState.isWirelessDebuggingEnabled) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            "• Wireless Debugging is disabled",
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        TextButton(onClick = {
+                                            try {
+                                                context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+                                            } catch (e: Exception) {
+                                                context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                                            }
+                                        }) {
+                                            Text("Open", color = MaterialTheme.colorScheme.onErrorContainer)
+                                        }
+                                    }
+                                }
+
+                                if (!requirementsState.hasNotificationPermission) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            "• Notification permission missing",
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        TextButton(onClick = {
+                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                                notifPermLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                                            } else {
+                                                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                                    data = Uri.fromParts("package", context.packageName, null)
+                                                }
+                                                context.startActivity(intent)
+                                            }
+                                        }) {
+                                            Text("Allow", color = MaterialTheme.colorScheme.onErrorContainer)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Error Box
+                    if (adbState is AdbOperationState.Error) {
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = (adbState as AdbOperationState.Error).message,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.padding(16.dp),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+
+                    // Devices Header
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.target_device),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        // Manual pair button — always visible so users don't need a discovered device
+                        IconButton(
+                            onClick = {
+                                pairingHost = ""
+                                pairingPort = 0
+                                showPairingDialog = true
+                            },
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.VpnKey,
+                                contentDescription = "Pair manually",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        if (isDiscovering) {
+                            val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "pulse")
+                            val scale by infiniteTransition.animateFloat(
+                                initialValue = 0.8f,
+                                targetValue = 1.2f,
+                                animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                                    animation = androidx.compose.animation.core.tween(800),
+                                    repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+                                ),
+                                label = "scale"
+                            )
+                            val alpha by infiniteTransition.animateFloat(
+                                initialValue = 1f,
+                                targetValue = 0.4f,
+                                animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                                    animation = androidx.compose.animation.core.tween(800),
+                                    repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+                                ),
+                                label = "alpha"
+                            )
+                            Icon(
+                                Icons.Default.Sensors,
+                                contentDescription = "Scanning",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .graphicsLayer {
+                                        scaleX = scale
+                                        scaleY = scale
+                                        this.alpha = alpha
+                                    }
+                            )
+                        } else {
+                            IconButton(onClick = { viewModel.refreshDevices() }, modifier = Modifier.size(24.dp)) {
+                                Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+
+                    // Discovered Devices Cards
+                    if (discoveredDevices.isEmpty()) {
+                        Text(
+                            text = "No wireless devices found. Check if Wireless Debugging is enabled.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    } else {
+                        var listVisible by remember { mutableStateOf(false) }
+                        LaunchedEffect(discoveredDevices) {
+                            listVisible = false
+                            kotlinx.coroutines.delay(50)
+                            listVisible = true
+                        }
+
+                        discoveredDevices.forEachIndexed { index, device ->
+                            AnimatedVisibility(
+                                visible = listVisible,
+                                enter = androidx.compose.animation.fadeIn(animationSpec = tween(durationMillis = 400, delayMillis = index * 100)) + 
+                                        androidx.compose.animation.slideInVertically(
+                                            animationSpec = tween(durationMillis = 400, delayMillis = index * 100),
+                                            initialOffsetY = { 50 }
+                                        )
+                            ) {
+                                DeviceCard(
+                                    device = device,
+                                    isConnecting = isConnecting,
+                                    onConnectClick = {
+                                        if (!isConnecting) {
+                                            val targetPort = if (device.port == 0) (port.toIntOrNull() ?: 0) else device.port
+                                            host = device.host
+                                            port = targetPort.toString()
+                                            viewModel.connect(device.host, targetPort)
+                                        }
+                                    },
+                                    onPairClick = {
+                                        if (!isConnecting) {
+                                            pairingHost = device.host
+                                            pairingPort = device.port
+                                            showPairingDialog = true
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+
+                    // Advanced Section
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Column {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { showAdvanced = !showAdvanced }
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        Icons.Default.Settings,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text("Advanced Connection", fontWeight = FontWeight.SemiBold)
+                                }
+                                Icon(
+                                    if (showAdvanced) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            
+                            AnimatedVisibility(
+                                visible = showAdvanced,
+                                enter = expandVertically(animationSpec = tween(300)),
+                                exit = shrinkVertically(animationSpec = tween(300))
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedTextField(
+                                            value = host,
+                                            onValueChange = { host = it },
+                                            label = { Text("Host / IP Address") },
+                                            singleLine = true,
+                                            modifier = Modifier.weight(1f),
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
+                                        )
+                                        OutlinedTextField(
+                                            value = port,
+                                            onValueChange = { port = it },
+                                            label = { Text("Port (0 = auto)") },
+                                            singleLine = true,
+                                            modifier = Modifier.width(120.dp),
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                        )
+                                    }
+
+                                    OutlinedTextField(
+                                        value = maxSizeInput,
+                                        onValueChange = { maxSizeInput = it },
+                                        label = { Text("Max Size (0 = unlimited)") },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    )
+
+                                    
+                                    
+                                    Button(
+                                        onClick = {
+                                            viewModel.updateMaxSize(maxSizeInput.toIntOrNull() ?: 1080)
+                                            viewModel.connect(host, port.toIntOrNull() ?: 0)
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        enabled = !isConnecting && host.isNotEmpty()
+                                    ) {
+                                        Text("Connect Manually")
+                                    }
+
+                                    if (history.isNotEmpty()) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text("History", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                                            TextButton(onClick = { viewModel.clearHistory() }) {
+                                                Text("Clear", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+                                            }
+                                        }
+                                        history.forEach { conn ->
+                                            SavedConnectionItem(
+                                                connection = conn,
+                                                onClick = {
+                                                    if (!isConnecting) {
+                                                        host = conn.host
+                                                        port = conn.port.toString()
+                                                        viewModel.connect(host, conn.port)
+                                                    }
+                                                },
+                                                onDelete = {
+                                                    if (!isConnecting) {
+                                                        viewModel.removeFromHistory(conn)
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    Spacer(modifier = Modifier.height(32.dp))
+                }
+            }
+
+            // Immersive full-screen progress view when connecting
+            AnimatedVisibility(
+                visible = isConnecting,
+                enter = androidx.compose.animation.fadeIn(),
+                exit = androidx.compose.animation.fadeOut()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.9f))
+                        .clickable(enabled = false) {},
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(120.dp),
+                            shape = RoundedCornerShape(32.dp),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                            border = androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CastConnected,
+                                contentDescription = null,
+                                modifier = Modifier.padding(32.dp).fillMaxSize(),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        
+                        Spacer(modifier = Modifier.height(32.dp))
+                        
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(48.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            strokeWidth = 4.dp
+                        )
+                        
+                        Spacer(modifier = Modifier.height(24.dp))
+                        
+                        AnimatedContent(
+                            targetState = when (adbState) {
+                                is AdbOperationState.PushingServer -> "Pushing Server..."
+                                is AdbOperationState.ForwardingPort -> "Forwarding Tunnels..."
+                                is AdbOperationState.StartingServer -> "Waking up Server..."
+                                is AdbOperationState.ConnectingClient -> "Handshaking..."
+                                else -> "Connecting..."
+                            },
+                            transitionSpec = {
+                                androidx.compose.animation.fadeIn() togetherWith androidx.compose.animation.fadeOut()
+                            },
+                            label = "adbStateText"
+                        ) { stateText ->
+                            Text(
+                                text = stateText,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                        }
+                        
+                        Text(
+                            text = "This might take a few seconds",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        )
+                        
+                        Spacer(modifier = Modifier.height(32.dp))
+                        
+                        OutlinedButton(
+                            onClick = { viewModel.cancelConnection() },
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.primary
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showSetupGuide) {
+        SetupGuideDialog(onDismiss = { showSetupGuide = false })
+    }
+
+    if (showPairingDialog) {
+        WirelessPairingWizard(
+            host = pairingHost,
+            initialPort = pairingPort,
+            pairingState = wirelessPairingState,
+            onPair = { pairHost, actualPort, code ->
+                viewModel.pairDevice(pairHost, actualPort, code)
+            },
+            onDismiss = { showPairingDialog = false }
+        )
+    }
+}
+
+@Composable
+fun MethodSelectorCard(
+    currentMethod: String,
+    availableMethods: List<AdbMethod>,
+    onMethodSelected: (String) -> Unit,
+    onHelpClick: () -> Unit
+) {
+    var showMenu by remember { mutableStateOf(false) }
+    
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth().premiumClickable { showMenu = true }
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.adb_method_label),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                Text(
+                    text = if(currentMethod == "Auto") stringResource(R.string.adb_method_auto) else currentMethod,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                if (availableMethods.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.adb_method_available, availableMethods.joinToString(", ") { it.name }),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
+                    )
+                }
+            }
+            IconButton(onClick = onHelpClick) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+                    contentDescription = stringResource(R.string.adb_method_select),
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+        }
+    }
+    
+    if (showMenu) {
+        val methods = listOf(
+            "Auto" to stringResource(R.string.adb_method_auto_desc),
+            "Shizuku" to stringResource(R.string.adb_method_shizuku_desc),
+            "Root" to stringResource(R.string.adb_method_root_desc),
+            "Wireless" to stringResource(R.string.adb_method_wireless_desc),
+            "Manual" to stringResource(R.string.adb_method_manual_desc)
+        )
+        AlertDialog(
+            onDismissRequest = { showMenu = false },
+            title = { Text(stringResource(R.string.adb_method_select)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    methods.forEach { (method, desc) ->
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (currentMethod == method) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                            ),
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                onMethodSelected(method)
+                                showMenu = false
+                            }
+                        ) {
+                            Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = currentMethod == method, onClick = null)
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(text = if(method == "Auto") stringResource(R.string.adb_method_auto) else method, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                                    Text(text = desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showMenu = false }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+}
+
+@Composable
+fun DeviceCard(
+    device: DiscoveredDevice,
+    isConnecting: Boolean,
+    onConnectClick: () -> Unit,
+    onPairClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .premiumClickable(enabled = !isConnecting) {
+                if (device.isPairing) onPairClick() else onConnectClick()
+            },
+        colors = CardDefaults.cardColors(
+            containerColor = if (device.isPairing) 
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f) 
+            else 
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+        ),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, 
+            if (device.isPairing) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f) 
+            else MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(20.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        if (device.isPairing) 
+                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.1f) 
+                        else 
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (device.isPairing) Icons.Default.VpnKey else Icons.Default.PhoneAndroid,
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                    tint = if (device.isPairing) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+                )
+            }
+            Spacer(modifier = Modifier.width(20.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (device.isPairing) "Ready to Pair" else device.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val statusColor = if (device.isPairing) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary
+                    Box(modifier = Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(statusColor))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "${device.host}:${if (device.port > 0) device.port else "auto"}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                    )
+                }
+            }
+            if (device.isPairing) {
+                Button(
+                    onClick = onPairClick, 
+                    enabled = !isConnecting,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("PAIR", fontWeight = FontWeight.Bold)
+                }
+            } else {
+                Button(
+                    onClick = onConnectClick, 
+                    enabled = !isConnecting,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("MIRROR", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Renders an item representing a saved connection in the connection history.
+ * Displays the host address, last seen port, a delete action, and a navigate action.
+ *
+ * @param connection The saved connection data.
+ * @param onClick Triggered when the user taps the item to initiate a connection.
+ * @param onDelete Triggered when the user deletes the connection from history.
+ */
+@Composable
+fun SavedConnectionItem(
+    connection: SavedConnection,
+    onClick: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .premiumClickable(onClick = onClick),
+        color = Color.Transparent
+    ) {
+        Row(
+            modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Default.History, 
+                contentDescription = null, 
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = connection.host, 
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "Last seen at port ${connection.port}", 
+                    style = MaterialTheme.typography.labelSmall, 
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                )
+            }
+            IconButton(onClick = onDelete) {
+                Icon(
+                    Icons.Default.Delete, 
+                    contentDescription = "Delete from history", 
+                    tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Icon(
+                Icons.Default.ChevronRight, 
+                contentDescription = null, 
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+            )
+        }
+    }
+}
+
+@Composable
+fun SetupGuideDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.BugReport, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.setup_guide))
+            }
+        },
+        text = {
+            val scrollState = rememberScrollState()
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.verticalScroll(scrollState)) {
+                GuideItem(stringResource(R.string.setup_guide_shizuku_title), stringResource(R.string.setup_guide_shizuku_desc))
+                GuideItem(stringResource(R.string.setup_guide_wireless_title), stringResource(R.string.setup_guide_wireless_desc))
+                GuideItem(stringResource(R.string.setup_guide_root_title), stringResource(R.string.setup_guide_root_desc))
+                GuideItem(stringResource(R.string.setup_guide_manual_title), stringResource(R.string.setup_guide_manual_desc))
+            }
+        },
+        confirmButton = {
+            Button(onClick = onDismiss) {
+                Text(stringResource(R.string.got_it))
+            }
+        }
+    )
+}
+
+@Composable
+fun GuideItem(title: String, description: String) {
+    Column {
+        Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(text = description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun WirelessPairingWizard(
+    host: String,
+    initialPort: Int,
+    pairingState: app.p3dr0.scrcpyclient.adb.WirelessPairingState,
+    onPair: (host: String, port: Int, code: String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var step by remember { mutableIntStateOf(1) }
+    var code by remember { mutableStateOf("") }
+    var port by remember { mutableStateOf(if (initialPort != 0) initialPort.toString() else "") }
+    var hostInput by remember { mutableStateOf(host) }
+    val isManual = host.isEmpty()
+
+    val context = LocalContext.current
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Wifi,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp)
+                )
+                Text(
+                    text = "Wireless Pairing Wizard",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Step Progress Indicator
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    repeat(3) { index ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(
+                                    if (step > index) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                                )
+                        )
+                    }
+                }
+
+                when (step) {
+                    1 -> {
+                        Text(
+                            text = "Step 1: Developer Options Setup",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "To pair wirelessly, you must first enable Wireless Debugging on your device:\n" +
+                                    "1. Ensure you are connected to the same Wi-Fi network.\n" +
+                                    "2. Go to Android Developer Options.\n" +
+                                    "3. Scroll down and turn on Wireless Debugging.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Button(
+                            onClick = {
+                                try {
+                                    val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+                                    context.startActivity(intent)
+                                } catch (e: Exception) {
+                                    Toast.makeText(context, "Could not open developer settings directly. Please open them from device settings.", Toast.LENGTH_LONG).show()
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(Icons.Default.Settings, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Open Developer Settings")
+                        }
+                    }
+                    2 -> {
+                        Text(
+                            text = "Step 2: Enter Pairing Credentials",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "Tap on \"Pair device with pairing code\" inside the Wireless Debugging screen on your phone. Then, enter the displayed details:",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        // Show host field when opened manually (no pre-filled host from mDNS)
+                        if (isManual) {
+                            OutlinedTextField(
+                                value = hostInput,
+                                onValueChange = { hostInput = it },
+                                label = { Text("Device IP Address") },
+                                placeholder = { Text("e.g. 192.168.1.100") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                        }
+                        OutlinedTextField(
+                            value = code,
+                            onValueChange = { if (it.length <= 6) code = it },
+                            label = { Text("6-Digit Pairing Code") },
+                            placeholder = { Text("123456") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        OutlinedTextField(
+                            value = port,
+                            onValueChange = { port = it },
+                            label = { Text("Pairing Port") },
+                            placeholder = { Text("e.g. 37483") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                    }
+                    3 -> {
+                        Text(
+                            text = "Step 3: Pairing Progress",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+
+                        when (pairingState) {
+                            is app.p3dr0.scrcpyclient.adb.WirelessPairingState.Pairing -> {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                                    Text("Connecting to $hostInput:$port and performing Spake2 TLS handshake...", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            is app.p3dr0.scrcpyclient.adb.WirelessPairingState.PairingSuccess -> {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(48.dp)
+                                    )
+                                    Text("Pairing Succeeded!", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                    Text("Device has been successfully authorized and registered for wireless mirroring.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            is app.p3dr0.scrcpyclient.adb.WirelessPairingState.Error -> {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Error,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(48.dp)
+                                    )
+                                    Text("Pairing Failed", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                                    Text(pairingState.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                                }
+                            }
+                            else -> {
+                                Text("Starting pairing operation...", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (step == 1) {
+                    Button(
+                        onClick = { step = 2 },
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Next")
+                        Spacer(Modifier.width(4.dp))
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                } else if (step == 2) {
+                    TextButton(
+                        onClick = { step = 1 }
+                    ) {
+                        Text("Back")
+                    }
+                    Button(
+                        onClick = {
+                            step = 3
+                            onPair(hostInput, port.toIntOrNull() ?: 0, code)
+                        },
+                        enabled = code.length == 6 && port.isNotEmpty() && hostInput.isNotEmpty(),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Pair")
+                        Spacer(Modifier.width(4.dp))
+                        Icon(Icons.Default.Cast, contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                } else if (step == 3) {
+                    if (pairingState is app.p3dr0.scrcpyclient.adb.WirelessPairingState.PairingSuccess) {
+                        Button(
+                            onClick = onDismiss,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Done")
+                        }
+                    } else if (pairingState is app.p3dr0.scrcpyclient.adb.WirelessPairingState.Error) {
+                        TextButton(
+                            onClick = { step = 2 }
+                        ) {
+                            Text("Retry")
+                        }
+                        Button(
+                            onClick = onDismiss,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Close")
+                        }
+                    }
+                }
+            }
+        },
+        dismissButton = {
+            if (step < 3) {
+                TextButton(onClick = onDismiss) {
+                    Text("Cancel")
+                }
+            }
+        }
+    )
+}
+

@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylized Phone Outline for Theming -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M35,22c-2.2,0 -4,1.8 -4,4v56c0,2.2 1.8,4 4,4h38c2.2,0 4,-1.8 4,-4v-56c0,-2.2 -1.8,-4 -4,-4h-38zM33,26c0,-1.1 0.9,-2 2,-2h38c1.1,0 2,0.9 2,2v56c0,1.1 -0.9,2 -2,2h-38c-1.1,0 -2,-0.9 -2,-2v-56z" />
+    <!-- Screen content in monochrome -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M44,40h16v12h-16z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M49,78h10v2h-10z" />
+</vector>

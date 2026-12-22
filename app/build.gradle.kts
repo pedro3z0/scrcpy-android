@@ -1,0 +1,159 @@
+﻿plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+android {
+    namespace = "app.p3dr0.scrcpyclient"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "app.p3dr0.scrcpyclient"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+    
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    
+    kotlin {
+        jvmToolchain(17)
+    }
+    
+    buildFeatures {
+        compose = true
+    }
+    
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+        }
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+
+    configurations.all {
+        exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18")
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}
+
+dependencies {
+    // Core Android
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.documentfile)
+
+    // Compose
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.graphics)
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons.extended)
+
+    // Hilt
+    implementation(libs.hilt.android)
+    implementation(libs.hilt.navigation.compose)
+    ksp(libs.hilt.android.compiler)
+
+    // Coroutines
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.android)
+
+    // DataStore for settings persistence
+    implementation(libs.datastore.preferences)
+
+    // Shizuku
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
+
+    // ADB and crypto
+    implementation(libs.libadb.android)
+    implementation(libs.conscrypt.android)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.bouncycastle.bcprov)
+    implementation(libs.bouncycastle.bcpkix)
+
+    // Testing
+    testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.androidx.test.ext)
+    androidTestImplementation(libs.androidx.test.espresso)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.test.manifest)
+}
+
+// Scrcpy Server Auto-Sync
+val scrcpyRoot = file("../scrcpy")
+val scrcpyServerDir = file("../scrcpy/server")
+val serverApkOutput = file("../scrcpy/server/build/outputs/apk/debug/server-debug.apk")
+val assetsServerPath = file("src/main/assets/scrcpy-server.jar")
+
+tasks.register<Exec>("buildScrcpyServer") {
+    group = "scrcpy"
+    description = "Builds the scrcpy server natively from the adjacent folder"
+    workingDir = scrcpyRoot
+    commandLine = if (org.gradle.internal.os.OperatingSystem.current().isWindows) {
+        listOf("cmd", "/c", "gradlew.bat", ":server:assembleDebug")
+    } else {
+        listOf("./gradlew", ":server:assembleDebug")
+    }
+}
+
+tasks.register<Copy>("syncScrcpyServer") {
+    group = "scrcpy"
+    description = "Copies the compiled scrcpy server to assets"
+    dependsOn("buildScrcpyServer")
+
+    from(serverApkOutput)
+    into("src/main/assets")
+    rename { "scrcpy-server.jar" }
+}
+
+// Hook into preBuild ONLY if the adjacent scrcpy project exists AND we explicitly request it or the asset is missing
+val forceBuild = project.hasProperty("buildServer") && project.property("buildServer").toString().toBoolean()
+val envBuild = System.getenv("BUILD_SCRCPY_SERVER")?.toBoolean() ?: false
+val assetMissing = !file("src/main/assets/scrcpy-server.jar").exists()
+
+if (scrcpyServerDir.exists() && (forceBuild || envBuild || assetMissing)) {
+    tasks.named("preBuild") {
+        dependsOn("syncScrcpyServer")
+    }
+}
+

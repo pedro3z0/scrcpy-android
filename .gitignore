@@ -1,0 +1,33 @@
+# Gradle files
+.gradle/
+build/
+
+# Local configuration files
+local.properties
+
+# Log files
+*.log
+
+# Android Studio / IntelliJ / VS Code files
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Kotlin local caching
+.kotlin/
+
+# macOS file system files
+.DS_Store
+
+# Heap dump files
+*.hprof
+
+# Built scrcpy server jar
+app/src/main/assets/scrcpy-server.jar
+
+# Captures and testing outputs
+captures/
+.externalNativeBuild/

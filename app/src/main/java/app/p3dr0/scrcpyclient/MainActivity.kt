@@ -1,0 +1,82 @@
+﻿package app.p3dr0.scrcpyclient
+
+import android.content.Context
+import android.os.Bundle
+import android.os.Build
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import app.p3dr0.scrcpyclient.data.repository.SettingsRepository
+import app.p3dr0.scrcpyclient.ui.navigation.ScrcpyNavHost
+import app.p3dr0.scrcpyclient.ui.theme.ScrcpyTheme
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+
+/**
+ * Main entry point for the scrcpy Android client.
+ * Sets up edge-to-edge display and Compose-based UI.
+ */
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    
+    companion object {
+        /**
+         * Set to true when an active mirroring session is running.
+         * Gates PiP entry so it only triggers during mirroring.
+         */
+        @Volatile
+        var isMirroring: Boolean = false
+    }
+
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
+
+    override fun attachBaseContext(newBase: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            super.attachBaseContext(newBase.createAttributionContext("scrcpy_mirroring"))
+        } else {
+            super.attachBaseContext(newBase)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        
+        setContent {
+            val settings by settingsRepository.settings.collectAsState(initial = null)
+            val useDynamicColor = settings?.useDynamicColor ?: true
+            
+            ScrcpyTheme(dynamicColor = useDynamicColor) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    ScrcpyNavHost()
+                }
+            }
+        }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        
+        if (!isMirroring) return
+        
+        try {
+            val params = android.app.PictureInPictureParams.Builder()
+                .build()
+            enterPictureInPictureMode(params)
+        } catch (e: Exception) {
+            // Ignore errors if PiP is not supported or we are in a state that can't enter PiP
+        }
+    }
+}
+
+

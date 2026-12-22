@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Phone Body -->
+    <path
+        android:fillColor="#3DDC84"
+        android:pathData="M35,22h38c2.2,0 4,1.8 4,4v56c0,2.2 -1.8,4 -4,4h-38c-2.2,0 -4,-1.8 -4,-4v-56c0,-2.2 1.8,-4 4,-4z" />
+    <!-- Screen Area -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,26h32v48h-32z" />
+    <!-- Mirroring Symbol (Overlay) -->
+    <path
+        android:fillColor="#3DDC84"
+        android:pathData="M44,40l4,0l0,12l-4,0z M50,44l4,0l0,4l-4,0z M56,40l4,0l0,12l-4,0z" />
+    <!-- Navigation Bar Hint -->
+    <path
+        android:fillColor="#DDDDDD"
+        android:pathData="M49,78h10c0.55,0 1,0.45 1,1s-0.45,1 -1,1h-10c-0.55,0 -1,-0.45 -1,-1s0.45,-1 1,-1z" />
+</vector>
