@@ -4,7 +4,7 @@ A native Android client for [scrcpy](https://github.com/Genymobile/scrcpy) that 
 
 ## Features
 
-- **Video Mirroring**: H.264/H.265/AV1 decoding via MediaCodec
+- **Video Mirroring**: H.264/H.265/AV1/VP8/VP9 decoding via MediaCodec
 - **Touch Control**: Full touch event translation to remote device
 - **Navigation**: Virtual back/home/recents buttons
 - **Device Controls**: Volume, power, screen rotation
@@ -101,13 +101,13 @@ The output client APK will be generated at `app/build/outputs/apk/debug/app-debu
 
 ```
 app.p3dr0.scrcpyclient/
-â”œâ”€â”€ data/model/       # Data classes (codecs, config, state)
-â”œâ”€â”€ network/          # Socket management, protocol handling
-â”‚   â””â”€â”€ protocol/     # Frame headers, control messages
-â”œâ”€â”€ decoder/          # MediaCodec video/audio decoders
-â”œâ”€â”€ control/          # Input handling (touch, keyboard)
-â”œâ”€â”€ di/               # Hilt dependency injection
-â””â”€â”€ ui/               # Compose UI (screens, components)
+├── data/model/       # Data classes (codecs, config, state)
+├── network/          # Socket management, protocol handling
+│   └── protocol/     # Frame headers, control messages
+├── decoder/          # MediaCodec video/audio decoders
+├── control/          # Input handling (touch, keyboard)
+├── di/               # Hilt dependency injection
+└── ui/               # Compose UI (screens, components)
 ```
 
 ## Protocol
