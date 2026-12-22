@@ -58,6 +58,40 @@ class DeviceMessageDeserializationTest {
     }
 
     @Test
+    fun `test deserialize from a slice with offset`() {
+        val text = "slice"
+        val textBytes = text.toByteArray(Charsets.UTF_8)
+        val message = ByteBuffer.allocate(1 + 4 + textBytes.size).order(ByteOrder.BIG_ENDIAN)
+            .put(DeviceMessageType.CLIPBOARD.toByte())
+            .putInt(textBytes.size)
+            .put(textBytes)
+            .array()
+
+        // Surround the message with unrelated bytes and parse only the slice.
+        val padded = ByteArray(message.size + 4) { 0x7F }
+        System.arraycopy(message, 0, padded, 2, message.size)
+
+        val result = DeviceMessage.deserialize(padded, 2, message.size)
+        val msg = result?.first as DeviceMessage.Clipboard
+        assertEquals(text, msg.text)
+        assertEquals(message.size, result.second)
+    }
+
+    @Test
+    fun `test negative clipboard length is rejected`() {
+        val buffer = ByteBuffer.allocate(5).order(ByteOrder.BIG_ENDIAN)
+        buffer.put(DeviceMessageType.CLIPBOARD.toByte())
+        buffer.putInt(-1)
+
+        try {
+            DeviceMessage.deserialize(buffer.array())
+            org.junit.Assert.fail("Expected IllegalArgumentException")
+        } catch (_: IllegalArgumentException) {
+            // expected
+        }
+    }
+
+    @Test
     fun `test incomplete message returns null`() {
         val buffer = ByteBuffer.allocate(5).order(ByteOrder.BIG_ENDIAN)
         buffer.put(DeviceMessageType.CLIPBOARD.toByte())

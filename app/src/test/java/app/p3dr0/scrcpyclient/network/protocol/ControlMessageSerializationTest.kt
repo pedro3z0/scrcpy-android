@@ -130,6 +130,58 @@ class ControlMessageSerializationTest {
     }
 
     @Test
+    fun `test ResizeDisplay serialization`() {
+        val bytes = ControlMessage.ResizeDisplay(width = 1080, height = 2400).serialize()
+
+        assertEquals(5, bytes.size)
+        val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
+        assertEquals(ControlMessageType.RESIZE_DISPLAY.toByte(), buffer.get())
+        assertEquals(1080.toShort(), buffer.getShort())
+        assertEquals(2400.toShort(), buffer.getShort())
+    }
+
+    @Test
+    fun `test ScanFile serialization`() {
+        val path = "/sdcard/Download/file.txt"
+        val bytes = ControlMessage.ScanFile(path).serialize()
+        val pathBytes = path.toByteArray(Charsets.UTF_8)
+
+        assertEquals(1 + 4 + pathBytes.size, bytes.size)
+        val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
+        assertEquals(ControlMessageType.SCAN_FILE.toByte(), buffer.get())
+        assertEquals(pathBytes.size, buffer.getInt())
+        val actual = ByteArray(pathBytes.size)
+        buffer.get(actual)
+        assertArrayEquals(pathBytes, actual)
+    }
+
+    @Test
+    fun `test CameraSetTorch serialization`() {
+        assertArrayEquals(
+            byteArrayOf(ControlMessageType.CAMERA_SET_TORCH.toByte(), 1),
+            ControlMessage.CameraSetTorch(true).serialize()
+        )
+        assertArrayEquals(
+            byteArrayOf(ControlMessageType.CAMERA_SET_TORCH.toByte(), 0),
+            ControlMessage.CameraSetTorch(false).serialize()
+        )
+    }
+
+    @Test
+    fun `test InjectText is truncated to 300 bytes on a code point boundary`() {
+        val text = "é".repeat(200) // 400 UTF-8 bytes
+        val bytes = ControlMessage.InjectText(text).serialize()
+
+        val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
+        assertEquals(ControlMessageType.INJECT_TEXT.toByte(), buffer.get())
+        val length = buffer.int
+        assertEquals(300, length)
+        val payload = ByteArray(length)
+        buffer.get(payload)
+        assertEquals("é".repeat(150), String(payload, Charsets.UTF_8))
+    }
+
+    @Test
     fun `test UhidInput serialization`() {
         val data = byteArrayOf(0xAA.toByte(), 0xBB.toByte())
         val msg = ControlMessage.UhidInput(id = 2, data = data)
