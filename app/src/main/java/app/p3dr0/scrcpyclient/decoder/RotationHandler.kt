@@ -56,10 +56,12 @@ class RotationHandler {
     val dimensions: StateFlow<ScreenDimensions> = _videoDimensions.asStateFlow()
     
     // The server expects touch packets to use the logical screen bounds, even if the video is downscaled
+    @Volatile
     private var _logicalDimensions = ScreenDimensions(1920, 1080)
     val logicalDimensions: ScreenDimensions get() = _logicalDimensions
-    
+
     // Scale factor between logical and downscaled video (e.g. 1080/464)
+    @Volatile
     private var videoScale = 1.0f
     
     private val _rotationChanged = Channel<ScreenRotation>(Channel.CONFLATED)
