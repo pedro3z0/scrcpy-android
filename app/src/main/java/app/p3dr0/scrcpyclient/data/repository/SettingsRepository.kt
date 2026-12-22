@@ -152,7 +152,9 @@ class SettingsRepository @Inject constructor(
                 audioEncoder = preferences[Keys.AUDIO_ENCODER],
                 gamepadLayoutJson = preferences[Keys.GAMEPAD_LAYOUT_JSON],
                 macrosJson = preferences[Keys.MACROS_JSON],
-                enabledControls = preferences[Keys.ENABLED_CONTROLS]?.takeIf { it.isNotEmpty() } ?: setOf(
+                // An explicitly empty set means "all controls disabled": only
+                // fall back to the defaults when the key is absent.
+                enabledControls = preferences[Keys.ENABLED_CONTROLS] ?: setOf(
                     "back", "home", "recents", "power", "volume_up", "volume_down",
                     "keyboard", "gamepad", "record_macro", "mouse", "rotate", 
                     "screenshot", "pull_folder", "recording", "disconnect"

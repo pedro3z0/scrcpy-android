@@ -41,6 +41,7 @@ class MacroRecorder {
     /**
      * Starts the recording session, clearing any existing actions.
      */
+    @Synchronized
     fun start() {
         DebugLog.i(TAG, "Recording started")
         isRecording = true
@@ -55,6 +56,7 @@ class MacroRecorder {
      * @param name The name to assign to the compiled macro.
      * @return The recorded [Macro], or null if recording was not active.
      */
+    @Synchronized
     fun stop(name: String): Macro? {
         if (!isRecording) return null
         isRecording = false
@@ -73,6 +75,7 @@ class MacroRecorder {
      *
      * @param message The input [ControlMessage] to capture.
      */
+    @Synchronized
     fun onMessage(message: ControlMessage) {
         if (!isRecording) return
 
