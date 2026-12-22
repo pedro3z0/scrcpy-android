@@ -39,6 +39,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlin.math.roundToInt
@@ -337,7 +339,14 @@ fun SettingsScreen(
             // Audio Settings
             SettingsSection(title = stringResource(R.string.audio_settings), icon = Icons.Default.AudioFile) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = settings.audioDup,
+                            enabled = settings.enableAudio,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.updateSettings(settings.copy(audioDup = it)) }
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -347,7 +356,7 @@ fun SettingsScreen(
                     }
                     Switch(
                         checked = settings.audioDup,
-                        onCheckedChange = { viewModel.updateSettings(settings.copy(audioDup = it)) },
+                        onCheckedChange = null,
                         enabled = settings.enableAudio
                     )
                 }
@@ -395,7 +404,13 @@ fun SettingsScreen(
             SettingsSection(title = stringResource(R.string.display_settings), icon = Icons.Default.Monitor) {
                 // Dynamic Color Toggle
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = settings.useDynamicColor,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.updateSettings(settings.copy(useDynamicColor = it)) }
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -405,7 +420,7 @@ fun SettingsScreen(
                     }
                     Switch(
                         checked = settings.useDynamicColor,
-                        onCheckedChange = { viewModel.updateSettings(settings.copy(useDynamicColor = it)) }
+                        onCheckedChange = null
                     )
                 }
 
@@ -429,7 +444,13 @@ fun SettingsScreen(
                 }
                 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = settings.showTouches,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.updateSettings(settings.copy(showTouches = it)) }
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -439,12 +460,18 @@ fun SettingsScreen(
                     }
                     Switch(
                         checked = settings.showTouches,
-                        onCheckedChange = { viewModel.updateSettings(settings.copy(showTouches = it)) }
+                        onCheckedChange = null
                     )
                 }
                 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = settings.stayAwake,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.updateSettings(settings.copy(stayAwake = it)) }
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -454,12 +481,18 @@ fun SettingsScreen(
                     }
                     Switch(
                         checked = settings.stayAwake,
-                        onCheckedChange = { viewModel.updateSettings(settings.copy(stayAwake = it)) }
+                        onCheckedChange = null
                     )
                 }
                 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = settings.clipboardAutosync,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.updateSettings(settings.copy(clipboardAutosync = it)) }
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -469,13 +502,19 @@ fun SettingsScreen(
                     }
                     Switch(
                         checked = settings.clipboardAutosync,
-                        onCheckedChange = { viewModel.updateSettings(settings.copy(clipboardAutosync = it)) }
+                        onCheckedChange = null
                     )
                 }
 
                 // Performance Metrics Toggle
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = settings.showMetrics,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.updateSettings(settings.copy(showMetrics = it)) }
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -485,7 +524,7 @@ fun SettingsScreen(
                     }
                     Switch(
                         checked = settings.showMetrics,
-                        onCheckedChange = { viewModel.updateSettings(settings.copy(showMetrics = it)) }
+                        onCheckedChange = null
                     )
                 }
 
@@ -608,7 +647,13 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(16.dp))
                 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = settings.powerOffOnClose,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.updateSettings(settings.copy(powerOffOnClose = it)) }
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -618,12 +663,18 @@ fun SettingsScreen(
                     }
                     Switch(
                         checked = settings.powerOffOnClose,
-                        onCheckedChange = { viewModel.updateSettings(settings.copy(powerOffOnClose = it)) }
+                        onCheckedChange = null
                     )
                 }
                 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = settings.turnScreenOff,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.updateSettings(settings.copy(turnScreenOff = it)) }
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -633,7 +684,7 @@ fun SettingsScreen(
                     }
                     Switch(
                         checked = settings.turnScreenOff,
-                        onCheckedChange = { viewModel.updateSettings(settings.copy(turnScreenOff = it)) }
+                        onCheckedChange = null
                     )
                 }
 
