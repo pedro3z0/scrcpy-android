@@ -21,9 +21,15 @@ class AvSyncManager(
         private const val SPEED_ADJUST_THRESHOLD_MS = 50L
     }
     
+    // Written from the video codec callback thread and read from the audio
+    // thread: keep the values visible across threads.
+    @Volatile
     private var videoStartPts: Long = -1L
+    @Volatile
     private var audioStartPts: Long = -1L
+    @Volatile
     private var systemStartTime: Long = -1L
+    @Volatile
     private var _systemStartTimeNs: Long = -1L
     
     private val _videoDelayMs = MutableStateFlow(0L)
