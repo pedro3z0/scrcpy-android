@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import app.p3dr0.scrcpyclient.util.Constants
 import app.p3dr0.scrcpyclient.util.DebugLog
+import app.p3dr0.scrcpyclient.util.shellQuote
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
@@ -769,9 +770,9 @@ class AdbController @Inject constructor(
                     // Shizuku pull is tricky for streams, might need to pull to a temp file first
                     val tempFile = File(context.cacheDir, "pull_temp_${System.currentTimeMillis()}")
                     val success = if (targetSerial != null) {
-                        adbConnectionManager.executeCommand("adb -s $targetSerial pull '$remotePath' '${tempFile.absolutePath}'")?.contains("pulled") == true
+                        adbConnectionManager.executeCommand("adb -s $targetSerial pull ${shellQuote(remotePath)} ${shellQuote(tempFile.absolutePath)}")?.contains("pulled") == true
                     } else {
-                        shizukuManager.executeCommand("cp '$remotePath' '${tempFile.absolutePath}'") != null
+                        shizukuManager.executeCommand("cp ${shellQuote(remotePath)} ${shellQuote(tempFile.absolutePath)}") != null
                     }
                     if (success && tempFile.exists()) {
                         tempFile.inputStream().use { it.copyTo(outputStream) }
@@ -785,9 +786,9 @@ class AdbController @Inject constructor(
                 AdbMethod.ROOT -> {
                     val tempFile = File(context.cacheDir, "pull_temp_${System.currentTimeMillis()}")
                     val success = if (targetSerial != null) {
-                        rootManager.executeAsRoot("adb -s $targetSerial pull '$remotePath' '${tempFile.absolutePath}'") != null
+                        rootManager.executeAsRoot("adb -s $targetSerial pull ${shellQuote(remotePath)} ${shellQuote(tempFile.absolutePath)}") != null
                     } else {
-                        rootManager.executeAsRoot("cp '$remotePath' '${tempFile.absolutePath}'") != null
+                        rootManager.executeAsRoot("cp ${shellQuote(remotePath)} ${shellQuote(tempFile.absolutePath)}") != null
                     }
                     if (success && tempFile.exists()) {
                         tempFile.inputStream().use { it.copyTo(outputStream) }
@@ -877,7 +878,7 @@ class AdbController @Inject constructor(
 
         try {
             // 1. Get file list
-            val findCmd = "find '$remotePath' -type f"
+            val findCmd = "find ${shellQuote(remotePath)} -type f"
             val fileListOutput = when (useMethod) {
                 AdbMethod.WIRELESS, AdbMethod.MANUAL -> adbConnectionManager.executeCommand(findCmd)
                 AdbMethod.SHIZUKU -> shizukuManager.executeCommand(findCmd)
@@ -1127,8 +1128,12 @@ class AdbController @Inject constructor(
             if (!controlEnabled) append(" control=false")
             if (powerOffOnClose) append(" power_off_on_close=true")
             if (!clipboardAutosync) append(" clipboard_autosync=false")
-            if (turnScreenOff) append(" screen_off_timeout=0")
-            append(" stay_awake=$stayAwake")
+            // With control enabled, the screen is turned off through a control
+            // message after connecting (like scrcpy). Without control, fall
+            // back to the screen-off timeout, which conflicts with stay_awake.
+            val screenOffViaTimeout = turnScreenOff && !controlEnabled
+            if (screenOffViaTimeout) append(" screen_off_timeout=0")
+            append(" stay_awake=${stayAwake && !screenOffViaTimeout}")
             if (customOptions.isNotBlank()) append(" $customOptions")
         }
     }

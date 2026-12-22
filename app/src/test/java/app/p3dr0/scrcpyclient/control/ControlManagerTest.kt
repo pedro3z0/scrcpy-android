@@ -124,6 +124,24 @@ class ControlManagerTest {
         assertArrayEquals(data, result[0].data)
     }
     
+    @Test
+    fun `test deviceMessages handles clipboard larger than the read buffer`() = runTest {
+        // Larger than the 4 KB initial buffer: the buffer must grow instead of
+        // stalling forever.
+        val text = "x".repeat(10_000)
+        val textBytes = text.toByteArray(Charsets.UTF_8)
+        val buffer = ByteBuffer.allocate(1 + 4 + textBytes.size).order(ByteOrder.BIG_ENDIAN)
+        buffer.put(DeviceMessageType.CLIPBOARD.toByte())
+        buffer.putInt(textBytes.size)
+        buffer.put(textBytes)
+
+        controlManager.init(ByteArrayInputStream(buffer.array()), outputStream)
+
+        val messages = controlManager.deviceMessages().take(1).toList()
+        assertEquals(1, messages.size)
+        assertEquals(text, (messages[0] as DeviceMessage.Clipboard).text)
+    }
+
     // Helper to allow assertTrue in test
     private fun assertTrue(value: Boolean) = org.junit.Assert.assertTrue(value)
 }

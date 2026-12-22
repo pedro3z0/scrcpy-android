@@ -256,6 +256,12 @@ class MirrorViewModel @Inject constructor(
                 if (enableControl) {
                     hidHealthCheckManager.startMonitoring(controlManager)
                     startHandlers(enableAudio, enableControl)
+
+                    // Like scrcpy's --turn-screen-off: power the display off
+                    // through the control channel once everything is set up.
+                    if (settings.value?.turnScreenOff == true) {
+                        controlManager.setDisplayPower(false)
+                    }
                 }
                 
                 // Create video demuxer
@@ -457,6 +463,10 @@ class MirrorViewModel @Inject constructor(
                 _hidMouseHandler.reset()
                 hidHealthCheckManager.startMonitoring(controlManager)
                 startHandlers(lastEnableAudio, lastEnableControl)
+
+                if (settings.value?.turnScreenOff == true) {
+                    controlManager.setDisplayPower(false)
+                }
             }
         }
     }

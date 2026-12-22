@@ -2,6 +2,7 @@ package app.p3dr0.scrcpyclient.adb
  
 import android.content.Context
 import app.p3dr0.scrcpyclient.util.DebugLog
+import app.p3dr0.scrcpyclient.util.shellQuote
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
 import org.conscrypt.Conscrypt
 import java.security.Security
@@ -43,9 +44,6 @@ class AdbConnectionManager @Inject constructor(
     }
 
     private val forwardJobs = java.util.concurrent.ConcurrentHashMap<Int, kotlinx.coroutines.Job>()
-
-    /** Quotes a path for the device shell (single quotes, escaped embedded ones). */
-    private fun shellQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
 
     private val keyFile = File(context.filesDir, KEY_FILENAME)
     private val certFile = File(context.filesDir, CERT_FILENAME)

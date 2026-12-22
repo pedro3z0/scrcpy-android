@@ -186,8 +186,9 @@ class RootAdbManager @Inject constructor() {
             if (!controlEnabled) append(" control=false")
             if (powerOffOnClose) append(" power_off_on_close=true")
             if (!clipboardAutosync) append(" clipboard_autosync=false")
-            if (turnScreenOff) append(" screen_off_timeout=0")
-            append(" stay_awake=$stayAwake")
+            val screenOffViaTimeout = turnScreenOff && !controlEnabled
+            if (screenOffViaTimeout) append(" screen_off_timeout=0")
+            append(" stay_awake=${stayAwake && !screenOffViaTimeout}")
             append(" &")
         }
         
@@ -282,8 +283,9 @@ class RootAdbManager @Inject constructor() {
             if (!controlEnabled) append(" control=false")
             if (powerOffOnClose) append(" power_off_on_close=true")
             if (!clipboardAutosync) append(" clipboard_autosync=false")
-            if (turnScreenOff) append(" screen_off_timeout=0")
-            append(" stay_awake=$stayAwake")
+            val screenOffViaTimeout = turnScreenOff && !controlEnabled
+            if (screenOffViaTimeout) append(" screen_off_timeout=0")
+            append(" stay_awake=${stayAwake && !screenOffViaTimeout}")
         }
         
         DebugLog.i(TAG, "Starting scrcpy server on remote device $targetSerial")
